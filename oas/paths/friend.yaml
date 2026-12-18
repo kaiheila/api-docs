@@ -1,0 +1,241 @@
+list:
+  get:
+    tags:
+      - 好友相关接口
+    summary: 好友列表
+    operationId: kookFriend
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/friend
+    parameters:
+      - name: type
+        in: query
+        description: friend 仅返回好友 request 仅返回申请列表 block 仅返回屏蔽列表
+        required: false
+        schema:
+          type: string
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        request:
+                          type: array
+                          items: {}
+                        all_request:
+                          type: array
+                          items: {}
+                        friend:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                                format: int64
+                              type:
+                                type: string
+                        blocked:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                                format: int64
+                              type:
+                                type: string
+                        relation:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                                format: int64
+                              type:
+                                type: string
+block:
+  post:
+    tags:
+      - 好友相关接口
+    summary: 屏蔽用户
+    operationId: kookFriendBlock
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/friend
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - user_id
+            properties:
+              user_id:
+                type: string
+                description: 用户 ID
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/_index.yaml#/BasicResponse
+delete:
+  post:
+    tags:
+      - 好友相关接口
+    summary: 删除好友
+    operationId: kookFriendDelete
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/friend
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - user_id
+            properties:
+              user_id:
+                type: string
+                description: 用户 id
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/_index.yaml#/BasicResponse
+handle-request:
+  post:
+    tags:
+      - 好友相关接口
+    summary: 处理好友申请
+    operationId: kookFriendHandleRequest
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/friend
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - id
+              - accept
+            properties:
+              id:
+                type: integer
+                description: 好友申请的id
+              accept:
+                type: boolean
+                description: true 接受，false 拒绝
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - code
+                - message
+              properties:
+                code:
+                  type: integer
+                message:
+                  type: string
+                data:
+                  type: boolean
+request:
+  post:
+    tags:
+      - 好友相关接口
+    summary: 好友申请
+    operationId: kookFriendRequest
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/friend
+    description: 从服务器添加好友时，from 传 2，并指定 guild_id。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - user_code
+              - from
+            properties:
+              user_code:
+                type: string
+                description: 用户名#编号
+              from:
+                type: integer
+                enum:
+                  - 0
+                  - 2
+                description: 添加方式 0 搜索 2 服务器
+              guild_id:
+                type: string
+                description: 当添加方式为服务器时该项必填
+            if:
+              properties:
+                from:
+                  const: 2
+            then:
+              required:
+                - guild_id
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - code
+                - message
+              properties:
+                code:
+                  type: integer
+                message:
+                  type: string
+      '500':
+        description: 申请状态未知，请先核对接收方的申请列表。
+unblock:
+  post:
+    tags:
+      - 好友相关接口
+    summary: 取消屏蔽用户
+    operationId: kookFriendUnblock
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/friend
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - user_id
+            properties:
+              user_id:
+                type: string
+                description: 用户 ID
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/_index.yaml#/BasicResponse

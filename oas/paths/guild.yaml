@@ -102,3 +102,87 @@ user-list:
                               type: integer
                               description: 离线用户数量
                               example: 7
+boost-history:
+  get:
+    tags:
+      - 助力记录相关接口
+    summary: 服务器助力历史
+    operationId: kookGuildBoostHistory
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/guild
+    parameters:
+      - name: guild_id
+        in: query
+        description: 服务器 id
+        required: true
+        schema:
+          type: string
+      - name: start_time
+        in: query
+        description: unix 时间戳，时间范围的开始时间
+        required: false
+        schema:
+          type: integer
+      - name: end_time
+        in: query
+        description: unix 时间戳，时间范围的结束时间
+        required: false
+        schema:
+          type: integer
+      - name: page
+        in: query
+        description: 页码
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: page_size
+        in: query
+        description: 每页数量
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        items:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              user_id:
+                                type: string
+                              guild_id:
+                                type: string
+                              start_time:
+                                type: integer
+                                format: int64
+                              end_time:
+                                type: integer
+                                format: int64
+                              user:
+                                type: object
+                        meta:
+                          type: object
+                          properties:
+                            page:
+                              type: integer
+                            page_total:
+                              type: integer
+                            page_size:
+                              type: integer
+                            total:
+                              type: integer
+                        sort:
+                          type: object

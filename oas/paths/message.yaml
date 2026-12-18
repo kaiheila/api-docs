@@ -76,3 +76,122 @@ view:
                   properties:
                     data:
                       $ref: "../components/schemas/_index.yaml#/Message"
+pin:
+  post:
+    tags:
+      - 频道消息相关接口
+    summary: 置顶频道消息
+    operationId: kookMessagePin
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/message
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - msg_id
+              - target_id
+            properties:
+              msg_id:
+                type: string
+                description: 消息 id
+              target_id:
+                type: string
+                description: 频道 id
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/_index.yaml#/BasicResponse
+send-pipemsg:
+  post:
+    tags:
+      - 频道消息相关接口
+    summary: 发送管道消息
+    operationId: kookMessageSendPipemsg
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/message
+    description: 使用独立的管道令牌。无模板时传入 content，使用模板时将模板输入作为请求体。
+    parameters:
+      - name: type
+        in: query
+        description: 消息发送的类型。如果不填，如果有模板以模板为准，无模板则为kmd
+        required: false
+        schema:
+          type: integer
+      - name: target_id
+        in: query
+        description: 频道id。如果不填，则以消息管道的设置为准，如果填了，只允许填与消息管道所填频道相同服务器的文字频道
+        required: false
+        schema:
+          type: string
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              content:
+                type: string
+                description: 未使用模板时的消息内容
+    security:
+      - PipeToken: []
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        msg_id:
+                          type: string
+                        msg_timestamp:
+                          type: integer
+                          format: int64
+                        nonce:
+                          type: string
+                        not_permissions_mention:
+                          type: array
+                          items: {}
+unpin:
+  post:
+    tags:
+      - 频道消息相关接口
+    summary: 取消置顶频道消息
+    operationId: kookMessageUnpin
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/message
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - msg_id
+              - target_id
+            properties:
+              msg_id:
+                type: string
+                description: 消息 id
+              target_id:
+                type: string
+                description: 频道 id
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/_index.yaml#/BasicResponse

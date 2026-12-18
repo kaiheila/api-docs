@@ -138,3 +138,43 @@ delete:
                     data:
                       type: object
                       example: {}
+sync:
+  post:
+    tags:
+      - 服务器频道相关接口
+    summary: 同步频道角色权限
+    operationId: kookChannelRoleSync
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/channel
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - channel_id
+            properties:
+              channel_id:
+                type: string
+                description: 频道 ID
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        permission_overwrites:
+                          type: array
+                          items:
+                            type: object
+                        permission_users:
+                          type: array
+                          items: {}
