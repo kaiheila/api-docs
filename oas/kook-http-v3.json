@@ -890,10 +890,11 @@
                     "description": "频道名称"
                   },
                   "type": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/properties-type"
-                      }
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      2,
+                      4
                     ],
                     "description": "频道类型，`1` 为文字，`2` 为语音，`4` 为帖子，默认为 `1`"
                   },
@@ -2118,6 +2119,14 @@
                         "type": 1,
                         "content": "你好，KOOK",
                         "author_id": "example_user_id",
+                        "author": {
+                          "id": "example_user_id",
+                          "username": "示例用户"
+                        },
+                        "attachments": [],
+                        "create_at": 1700000000000,
+                        "updated_at": 0,
+                        "quote": null,
                         "read_status": true
                       }
                     ]
@@ -4494,7 +4503,7 @@
         "externalDocs": {
           "url": "https://developer.kookapp.cn/doc/http/invite"
         },
-        "description": "使用邀请码 id 或完整链接 invite_url 查询。id 对应邀请列表返回的 url_code。",
+        "description": "`id` 与 `invite_url` 至少传一个。`id` 对应邀请列表返回的 `url_code`。仅传 `guild_id` 无法查询。",
         "parameters": [
           {
             "name": "id",
@@ -4508,7 +4517,7 @@
           {
             "name": "invite_url",
             "in": "query",
-            "description": "邀请码链接",
+            "description": "完整邀请链接",
             "required": false,
             "schema": {
               "type": "string"
@@ -4560,10 +4569,11 @@
             "name": "page",
             "in": "query",
             "description": "分页页码",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "integer",
               "minimum": 1,
+              "default": 1,
               "example": 1
             }
           },
@@ -4571,10 +4581,11 @@
             "name": "page_size",
             "in": "query",
             "description": "分页每页数量",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "integer",
               "minimum": 1,
+              "default": 50,
               "example": 20
             }
           }
@@ -5583,7 +5594,8 @@
                             },
                             "create_at": {
                               "type": "integer",
-                              "format": "int64"
+                              "format": "int64",
+                              "description": "消息创建时间戳（毫秒）"
                             },
                             "updated_at": {
                               "type": "integer",
@@ -5596,6 +5608,20 @@
                             },
                             "author_id": {
                               "type": "string"
+                            },
+                            "quote": {
+                              "anyOf": [
+                                {
+                                  "$ref": "#/components/schemas/quote"
+                                },
+                                {
+                                  "type": "string",
+                                  "maxLength": 0
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
                             },
                             "image_name": {
                               "type": "string"
@@ -7504,9 +7530,13 @@
       "GuildChannelTypeParam": {
         "name": "type",
         "in": "query",
-        "description": "频道类型，`1` 为文字，`2` 为语音，`4` 为帖子，默认为 `1`",
+        "description": "按频道类型筛选。`1` 为文字，`2` 为语音。不传时返回所有类型的频道和分组。",
         "schema": {
-          "$ref": "#/components/schemas/properties-type"
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
         }
       },
       "MessageListFlagParam": {
@@ -7777,11 +7807,12 @@
           "type": {
             "type": "integer",
             "enum": [
+              0,
               1,
               2,
               4
             ],
-            "description": "频道类型，`1` 为文字频道，`2` 为语音频道，`4` 为帖子频道"
+            "description": "频道类型，`0` 为分组，`1` 为文字频道，`2` 为语音频道，`4` 为帖子频道"
           },
           "level": {
             "type": "integer",
@@ -7913,15 +7944,6 @@
         "type": "integer",
         "format": "unsigned integer",
         "description": "角色id"
-      },
-      "properties-type": {
-        "type": "integer",
-        "enum": [
-          1,
-          2,
-          4
-        ],
-        "description": "频道类型，`1` 为文字频道，`2` 为语音频道，`4` 为帖子频道"
       },
       "GuildChannelPermission": {
         "type": "object",
@@ -8474,6 +8496,24 @@
               }
             ]
           },
+          "author": {
+            "description": "私信列表中的作者信息，查询单条私信时可能不返回",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/basic"
+              }
+            ]
+          },
+          "create_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "消息创建时间戳（毫秒）"
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "最后编辑时间戳（毫秒），未编辑时为 0"
+          },
           "content": {
             "type": "string",
             "description": "消息内容"
@@ -8482,13 +8522,21 @@
             "$ref": "#/components/schemas/embeds"
           },
           "attachments": {
-            "type": "object"
+            "type": "array",
+            "items": {}
           },
           "reactions": {
             "$ref": "#/components/schemas/reactions"
           },
           "quote": {
-            "$ref": "#/components/schemas/quote"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/quote"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "read_status": {
             "type": "boolean",

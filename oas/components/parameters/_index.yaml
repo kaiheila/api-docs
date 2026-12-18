@@ -39,9 +39,10 @@ MobileVerifiedParam:
 GuildChannelTypeParam:
   name: type
   in: query
-  description: 频道类型，`1` 为文字，`2` 为语音，`4` 为帖子，默认为 `1`
+  description: 按频道类型筛选。`1` 为文字，`2` 为语音。不传时返回所有类型的频道和分组。
   schema:
-    $ref: "../schemas/_index.yaml#/GuildChannelType"
+    type: integer
+    enum: [1, 2]
 MessageListFlagParam:
   name: flag
   in: query

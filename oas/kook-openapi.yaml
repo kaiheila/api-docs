@@ -800,6 +800,13 @@ paths:
                       type: 1
                       content: 你好，KOOK
                       author_id: 'example_user_id'
+                      author:
+                        id: 'example_user_id'
+                        username: 示例用户
+                      attachments: []
+                      create_at: 1700000000000
+                      updated_at: 0
+                      quote: null
                       read_status: true
               schema:
                 allOf:
@@ -1946,7 +1953,7 @@ paths:
       operationId: kookInviteInvitees
       externalDocs:
         url: https://developer.kookapp.cn/doc/http/invite
-      description: 使用邀请码 id 或完整链接 invite_url 查询。id 对应邀请列表返回的 url_code。
+      description: "`id` 与 `invite_url` 至少传一个。`id` 对应邀请列表返回的 `url_code`。仅传 `guild_id` 无法查询。"
       parameters:
         - name: id
           in: query
@@ -1956,7 +1963,7 @@ paths:
             type: string
         - name: invite_url
           in: query
-          description: 邀请码链接
+          description: 完整邀请链接
           required: false
           schema:
             type: string
@@ -1992,18 +1999,20 @@ paths:
         - name: page
           in: query
           description: 分页页码
-          required: true
+          required: false
           schema:
             type: integer
             minimum: 1
+            default: 1
             example: 1
         - name: page_size
           in: query
           description: 分页每页数量
-          required: true
+          required: false
           schema:
             type: integer
             minimum: 1
+            default: 50
             example: 20
       responses:
         '200':
@@ -2125,6 +2134,7 @@ paths:
                           create_at:
                             type: integer
                             format: int64
+                            description: 消息创建时间戳（毫秒）
                           updated_at:
                             type: integer
                             format: int64
@@ -2134,6 +2144,12 @@ paths:
                             items: {}
                           author_id:
                             type: string
+                          quote:
+                            anyOf:
+                              - $ref: './components/schemas/message/_index.yaml#/basic/properties/quote'
+                              - type: string
+                                maxLength: 0
+                              - type: 'null'
                           image_name:
                             type: string
                           mention_info:

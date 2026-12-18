@@ -91,8 +91,8 @@ create:
                 type: string
                 description: 频道名称
               type:
-                allOf:
-                  - $ref: '../components/schemas/_index.yaml#/GuildChannelType'
+                type: integer
+                enum: [1, 2, 4]
                 description: 频道类型，`1` 为文字，`2` 为语音，`4` 为帖子，默认为 `1`
               is_category:
                 type: integer

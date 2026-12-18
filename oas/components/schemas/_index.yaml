@@ -325,17 +325,32 @@ DirectMessage:
       description: 作者的用户ID
       allOf:
         - $ref: '#/UserId'
+    author:
+      description: 私信列表中的作者信息，查询单条私信时可能不返回
+      allOf:
+        - $ref: '#/User'
+    create_at:
+      type: integer
+      format: int64
+      description: 消息创建时间戳（毫秒）
+    updated_at:
+      type: integer
+      format: int64
+      description: 最后编辑时间戳（毫秒），未编辑时为 0
     content:
       type: string
       description: 消息内容
     embeds:
       $ref: './message/_index.yaml#/basic/properties/embeds'
     attachments:
-      type: object
+      type: array
+      items: {}
     reactions:
       $ref: './message/_index.yaml#/basic/properties/reactions'
     quote:
-      $ref: './message/_index.yaml#/basic/properties/quote'
+      anyOf:
+        - $ref: './message/_index.yaml#/basic/properties/quote'
+        - type: 'null'
     read_status:
       type: boolean
       description: 是否已读
