@@ -179,7 +179,7 @@ KOOK 后续可能会有不同版本的 API。您可以通过像 `https://www.koo
 如下为机器人的鉴权示例:
 
 ```
-Authorization: Bot BHsTZ4232tLatgV5AFyjoqZGAHHmpl9mTxYQ/u4/80=
+Authorization: Bot {token}
 ```
 
 #### 速度限制

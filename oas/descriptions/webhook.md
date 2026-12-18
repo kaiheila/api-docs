@@ -24,8 +24,8 @@
     "d": {
         "type": 255,
         "channel_type": "WEBHOOK_CHALLENGE", //表示这是一个验证请求 
-        "challenge" : "bkes654x09XY" , //客户端需要原样返回
-        "verify_token": "xxxxxx",   //机器人的token
+        "challenge" : "example_challenge" , //客户端需要原样返回
+        "verify_token": "example_verify_token",   //机器人的token
     }
 }
 ```
@@ -34,7 +34,7 @@
 
 ```json
 {
-    "encrypt": "adfw232sdssdfadfas98XX......" // 加密字符串，解密方法请看下方的消息解密模块
+    "encrypt": "example_encrypt" // 加密字符串，解密方法请看下方的消息解密模块
 }
 ```
 当你收到开放平台 POST 验证请求时，你需要解析出 `challenge` 值，并在 1s 内原样返回该 `challenge` 值作为响应。响应示例如下：
@@ -42,7 +42,7 @@
 
 ```javascript
 { 
-    "challenge": "bkes654x09XY" // 应用需要原样返回的值 
+    "challenge": "example_challenge" // 应用需要原样返回的值
 }
 ```
 
@@ -72,7 +72,7 @@
 当你配置好消息加密，你收到的请求应该是这样子的:
 ```json
 {
-    "encrypt": "adfw232sdssdfadfas98XX......" // 加密字符串，解密方法请看下方的消息解密模块
+    "encrypt": "example_encrypt" // 加密字符串，解密方法请看下方的消息解密模块
 }
 ```
 
@@ -109,8 +109,8 @@ class Encrypt:
 ### PHP 代码示例
 
 ```php
-$encryptKey = "testKey";
-$data = "kookapp's bot is awesome";
+$encryptKey = "example_encrypt_key";
+$data = "example_message";
 $encrypt = encryptData($data, $encryptKey);
 echo $encrypt. "\n";
 echo decryptData($encrypt, $encryptKey);

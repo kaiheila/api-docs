@@ -55,7 +55,7 @@ MessageEvent:
           description: 与extra字段中的type相同，为1-10
         author_id:
           description: 发送者的用户id
-          example: '2418200000'
+          example: 'example_user_id'
         extra:
           type: object
           properties:
@@ -104,7 +104,7 @@ SystemEvent:
               example: 255
             author_id:
               description: 发送者id, 1 代表系统
-              example: 1
+              example: '1'
             content:
               example: '[系统消息]'
             extra:
@@ -115,13 +115,13 @@ SystemEvent:
                 body:
                   type: object
             msg_id:
-              example: '63d6a934-xxxx-a1f02c255213'
+              example: 'example_message_id'
             msg_timestamp:
               example: 1612704007683
             nonce:
               example: ''
             verify_token:
-              example: 'xxx'
+              example: 'example_verify_token'
 
 PersonEvent:
   type: object
@@ -215,7 +215,6 @@ GuildRoleId:
   type: integer
   format: unsigned integer
   description: 服务器角色id
-  example: 113
 
 Message:
   $ref: './message/_index.yaml#/basic'
@@ -253,14 +252,14 @@ SendMessageRequest:
 GuildEmojiId:
   type: string
   description: 表情的id, 可以为Guild Emoji Id或Emoji Id
-  example: 1333609240026275/zTpnkS****0c80ck
+  example: example_guild_id/example_emoji
 UserChat:
   type: object
   properties:
     code:
       type: string
       description: 私信会话 Code
-      example: '5c7ec6d021216c136c9198285c15ed47'
+      example: 'example_chat_code'
     last_read_time:
       type: integer
       description: 上次阅读消息的时间 (毫秒)
@@ -282,7 +281,7 @@ UserChat:
         username:
           type: string
           description: 目标用户名
-          example: 夏天1
+          example: 示例用户
         online:
           type: boolean
           description: 是否在线
@@ -290,7 +289,7 @@ UserChat:
         avatar:
           type: string
           description: 头像图片链接
-          example: 'https://xxx.jpg/icon'
+          example: 'https://example.invalid/avatar.jpg'
 UserChatDetail:
   allOf:
     - $ref: '#/UserChat'
@@ -312,7 +311,7 @@ UserChatDetail:
 ChatCode:
   type: string
   description: 私聊会话 Code
-  example: '3b4aa448b8xxxxc87a1b3770792e7433'
+  example: 'example_chat_code'
 
 DirectMessage:
   type: object
@@ -347,11 +346,10 @@ GuildRole:
       type: integer
       format: unsigned integer
       description: 角色id
-      example: 702
     name:
       type: string
       description: 角色名称
-      example: 管理员
+      example: 示例角色
     color:
       type: integer
       format: unsigned integer
@@ -389,7 +387,7 @@ GuildEmoji:
     name:
       type: string
       description: 表情的名称
-      example: 摇滚啊
+      example: 示例表情
     id:
       $ref: '#/GuildEmojiId'
     user_info:

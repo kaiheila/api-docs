@@ -27,4 +27,4 @@ update:
                           avatar:
                             type: string
                             description: 头像地址
-                            example: "https://img.kookapp.cn/avatars/2020-02/xxxx.jpg/icon"
+                            example: "https://example.invalid/avatar.jpg"

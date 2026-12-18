@@ -311,7 +311,7 @@
                   "data": {
                     "items": [
                       {
-                        "id": "1234567890",
+                        "id": "example_user_id",
                         "username": "示例用户",
                         "identify_num": "0001",
                         "online": true,
@@ -1165,7 +1165,7 @@
                                       "role_id": {
                                         "type": "string",
                                         "description": "角色id",
-                                        "example": 702
+                                        "example": "example_role_id"
                                       }
                                     }
                                   },
@@ -1237,7 +1237,7 @@
                         "data": {
                           "type": "object",
                           "example": {
-                            "user_id": "2418200000",
+                            "user_id": "example_user_id",
                             "allow": 2048,
                             "deny": 0
                           },
@@ -1294,7 +1294,7 @@
                         "data": {
                           "type": "object",
                           "example": {
-                            "user_id": "2418200000",
+                            "user_id": "example_user_id",
                             "allow": 2048,
                             "deny": 0
                           },
@@ -1425,11 +1425,11 @@
                   "data": {
                     "items": [
                       {
-                        "id": "12345678-1234-4123-8123-123456789abc",
+                        "id": "example_message_id",
                         "type": 1,
                         "content": "你好，KOOK",
                         "author": {
-                          "id": "1234567890",
+                          "id": "example_user_id",
                           "username": "示例用户",
                           "identify_num": "0001",
                           "online": true,
@@ -1585,7 +1585,7 @@
                         "nonce": {
                           "type": "string",
                           "description": "原样返回的字符串",
-                          "example": "xxxx"
+                          "example": "example_nonce"
                         }
                       }
                     }
@@ -1735,7 +1735,7 @@
                   "message": "操作成功",
                   "data": [
                     {
-                      "id": "1234567890",
+                      "id": "example_user_id",
                       "username": "示例用户",
                       "identify_num": "0001",
                       "online": true,
@@ -2114,10 +2114,10 @@
                   "data": {
                     "items": [
                       {
-                        "id": "12345678-1234-4123-8123-123456789abc",
+                        "id": "example_message_id",
                         "type": 1,
                         "content": "你好，KOOK",
-                        "author_id": "1234567890",
+                        "author_id": "example_user_id",
                         "read_status": true
                       }
                     ]
@@ -2164,7 +2164,7 @@
           "content": {
             "application/json": {
               "example": {
-                "target_id": "10001",
+                "target_id": "example_user_id",
                 "content": "Hello"
               },
               "schema": {
@@ -2221,7 +2221,7 @@
                         "msg_id": {
                           "type": "string",
                           "description": "服务端生成的消息 id",
-                          "example": "50974c-364c983fa6cb"
+                          "example": "example_message_id"
                         },
                         "msg_timestamp": {
                           "type": "integer",
@@ -2231,7 +2231,7 @@
                         "nonce": {
                           "type": "string",
                           "description": "原样返回的字符串",
-                          "example": "xxxx"
+                          "example": "example_nonce"
                         }
                       }
                     }
@@ -2377,7 +2377,7 @@
                   "message": "操作成功",
                   "data": [
                     {
-                      "id": "1234567890",
+                      "id": "example_user_id",
                       "username": "示例用户",
                       "identify_num": "0001",
                       "online": true,
@@ -2527,7 +2527,7 @@
                         "url": {
                           "type": "string",
                           "description": "网关的连接地址",
-                          "example": "wss://xxxx"
+                          "example": "wss://gateway.example.invalid/gateway"
                         }
                       }
                     }
@@ -2580,7 +2580,7 @@
                                 "mobile": {
                                   "type": "string",
                                   "description": "用户手机号，带掩码",
-                                  "example": "110****2333"
+                                  "example": "example_mobile"
                                 },
                                 "invited_count": {
                                   "type": "integer",
@@ -2749,7 +2749,7 @@
                             "url": {
                               "type": "string",
                               "description": "资源url",
-                              "example": "https://img.kookapp.cn/attachments/2021-01/18/xxxxxxxxx.txt"
+                              "example": "https://example.invalid/file.txt"
                             }
                           }
                         }
@@ -2902,13 +2902,12 @@
                   "role_id": {
                     "type": "integer",
                     "format": "unsigned integer",
-                    "description": "角色id",
-                    "example": 702
+                    "description": "角色id"
                   },
                   "name": {
                     "type": "string",
                     "description": "角色名称",
-                    "example": "管理员"
+                    "example": "示例角色"
                   },
                   "color": {
                     "type": "integer",
@@ -2997,8 +2996,7 @@
                   "role_id": {
                     "type": "integer",
                     "format": "unsigned integer",
-                    "description": "角色id",
-                    "example": 702
+                    "description": "角色id"
                   }
                 }
               }
@@ -3207,7 +3205,7 @@
                             "social_info": {
                               "type": "string",
                               "description": "机器人显示给用户的社交信息",
-                              "example": "test"
+                              "example": "示例社交信息"
                             },
                             "last_read": {
                               "type": "integer",
@@ -3223,7 +3221,7 @@
                                   "id": {
                                     "type": "string",
                                     "description": "形象图片的 id",
-                                    "example": "11"
+                                    "example": "example_image_id"
                                   },
                                   "url": {
                                     "type": "string",
@@ -3278,12 +3276,12 @@
                   "social_info": {
                     "type": "string",
                     "description": "机器人与用户的社交信息，500 字以内",
-                    "example": "test"
+                    "example": "示例社交信息"
                   },
                   "img_id": {
                     "type": "string",
                     "description": "表情 ID",
-                    "example": "1"
+                    "example": "example_image_id"
                   }
                 }
               }
@@ -3338,9 +3336,9 @@
                     "items": [
                       {
                         "name": "示例表情",
-                        "id": "1234567890123456/Example",
+                        "id": "example_guild_id/example_emoji",
                         "user_info": {
-                          "id": "1234567890",
+                          "id": "example_user_id",
                           "username": "示例用户",
                           "identify_num": "0001",
                           "online": true,
@@ -3613,12 +3611,12 @@
                                       "url_code": {
                                         "type": "string",
                                         "description": "邀请码",
-                                        "example": "XXX"
+                                        "example": "example_invite_code"
                                       },
                                       "url": {
                                         "type": "string",
                                         "description": "邀请链接",
-                                        "example": "https://kook.top/XXX"
+                                        "example": "https://example.invalid/invite/example_invite_code"
                                       },
                                       "user": {
                                         "$ref": "#/components/schemas/basic"
@@ -3653,7 +3651,7 @@
           "content": {
             "application/json": {
               "example": {
-                "guild_id": "10001"
+                "guild_id": "example_guild_id"
               },
               "schema": {
                 "type": "object",
@@ -3730,7 +3728,7 @@
                             "url": {
                               "type": "string",
                               "description": "邀请链接",
-                              "example": "https://kook.top/xxxx"
+                              "example": "https://example.invalid/invite/example_invite_code"
                             }
                           }
                         }
@@ -3764,7 +3762,7 @@
                 "properties": {
                   "url_code": {
                     "type": "string",
-                    "example": "XXX"
+                    "example": "example_invite_code"
                   },
                   "guild_id": {
                     "$ref": "#/components/schemas/id"
@@ -4894,8 +4892,8 @@
           "content": {
             "application/json": {
               "example": {
-                "channel_id": "10001",
-                "post_id": "10002"
+                "channel_id": "example_channel_id",
+                "post_id": "example_post_id"
               },
               "schema": {
                 "type": "object",
@@ -7609,12 +7607,12 @@
           "id": {
             "type": "string",
             "description": "服务器id",
-            "example": "91686000000"
+            "example": "example_guild_id"
           },
           "name": {
             "type": "string",
             "description": "服务器名称",
-            "example": "Hello"
+            "example": "示例服务器"
           },
           "topic": {
             "type": "string",
@@ -7631,7 +7629,7 @@
           "icon": {
             "type": "string",
             "description": "服务器icon的地址",
-            "example": "https://xxx/icons/2020-05/YQyfHxxx.png/icon"
+            "example": "https://example.invalid/guild-icon.png"
           },
           "notify_type": {
             "type": "integer",
@@ -7657,17 +7655,17 @@
           "open_id": {
             "type": "string",
             "description": "公开服务器id",
-            "example": "012312413"
+            "example": "example_open_id"
           },
           "default_channel_id": {
             "type": "string",
             "description": "默认频道id",
-            "example": "5915900001396830"
+            "example": "example_default_channel_id"
           },
           "welcome_channel_id": {
             "type": "string",
             "description": "欢迎频道id",
-            "example": "5789900001312330"
+            "example": "example_welcome_channel_id"
           },
           "boost_num": {
             "type": "integer",
@@ -7684,12 +7682,12 @@
       "properties-id": {
         "type": "string",
         "description": "用户id",
-        "example": "2418200000"
+        "example": "example_user_id"
       },
       "id": {
         "type": "string",
         "description": "服务器id",
-        "example": "91686000000"
+        "example": "example_guild_id"
       },
       "role_basic": {
         "type": "object",
@@ -7697,13 +7695,12 @@
           "role_id": {
             "type": "integer",
             "format": "unsigned integer",
-            "description": "角色id",
-            "example": 702
+            "description": "角色id"
           },
           "name": {
             "type": "string",
             "description": "角色名称",
-            "example": "管理员"
+            "example": "示例角色"
           },
           "color": {
             "type": "integer",
@@ -7752,7 +7749,7 @@
           "id": {
             "type": "string",
             "description": "服务器频道ID",
-            "example": "3321010478582000"
+            "example": "example_channel_id"
           },
           "guild_id": {
             "$ref": "#/components/schemas/id"
@@ -7760,12 +7757,12 @@
           "user_id": {
             "description": "频道创建者id",
             "type": "string",
-            "example": "1700000"
+            "example": "example_user_id"
           },
           "parent_id": {
             "type": "string",
             "description": "父分组频道id",
-            "example": "7480000000000000"
+            "example": "example_parent_id"
           },
           "name": {
             "type": "string",
@@ -7816,7 +7813,7 @@
       "basic-properties-id": {
         "type": "string",
         "description": "服务器频道ID",
-        "example": "3321010478582000"
+        "example": "example_channel_id"
       },
       "guild": {
         "allOf": [
@@ -7829,7 +7826,7 @@
               "nickname": {
                 "type": "string",
                 "description": "用户在服务器中的昵称",
-                "example": "tz-unn"
+                "example": "示例昵称"
               },
               "roles": {
                 "type": "array",
@@ -7864,17 +7861,17 @@
           "id": {
             "type": "string",
             "description": "用户id",
-            "example": "2418200000"
+            "example": "example_user_id"
           },
           "username": {
             "type": "string",
             "description": "用户的名称",
-            "example": "tz-un"
+            "example": "示例用户"
           },
           "identify_num": {
             "type": "string",
             "description": "用户名的认证数字，用户名正常为：user_name#identify_num",
-            "example": "5618"
+            "example": "0001"
           },
           "online": {
             "type": "boolean",
@@ -7898,12 +7895,12 @@
           "avatar": {
             "type": "string",
             "description": "用户的头像的url地址",
-            "example": "https://img.kookapp.cn/avatars/2020-02/xxxx.jpg/icon"
+            "example": "https://example.invalid/avatar.jpg"
           },
           "vip_avatar": {
             "type": "string",
             "description": "vip用户的头像的url地址，可能为gif动图",
-            "example": "https://img.kookapp.cn/avatars/2020-02/xxxx.jpg/icon"
+            "example": "https://example.invalid/avatar.jpg"
           },
           "mobile_verified": {
             "type": "boolean",
@@ -7915,8 +7912,7 @@
       "role_id": {
         "type": "integer",
         "format": "unsigned integer",
-        "description": "角色id",
-        "example": 702
+        "description": "角色id"
       },
       "properties-type": {
         "type": "integer",
@@ -7949,8 +7945,7 @@
       "GuildRoleId": {
         "type": "integer",
         "format": "unsigned integer",
-        "description": "服务器角色id",
-        "example": 113
+        "description": "服务器角色id"
       },
       "_index_basic-3": {
         "type": "object",
@@ -7999,7 +7994,7 @@
       "_fields_id": {
         "type": "string",
         "description": "消息id",
-        "example": "1c4532f6-*********-93e9-6347f410f91c"
+        "example": "example_message_id"
       },
       "type": {
         "type": "integer",
@@ -8060,12 +8055,12 @@
         "example": {
           "type": "bili-video",
           "url": "",
-          "origin_url": "https://www.bilibili.com/video/XXXXX",
-          "av_no": "11J411E",
-          "iframe_path": "https://player.bilibili.com/player.html?xxx=xxx",
+          "origin_url": "https://example.invalid/video/example_video_id",
+          "av_no": "example_video_id",
+          "iframe_path": "https://example.invalid/player/example_video_id",
           "duration": 97,
           "title": "Title",
-          "pic": "https://**/lc01gi.jpg"
+          "pic": "https://example.invalid/thumbnail.jpg"
         }
       },
       "_fields_attachments": {
@@ -8093,12 +8088,12 @@
           "name": {
             "type": "string",
             "description": "多媒体名",
-            "example": "xxx.jpg"
+            "example": "image.jpg"
           },
           "url": {
             "type": "string",
             "description": "附件链接",
-            "example": "https://img.kookapp.cn/assets/2020-12/IHT5xxxxxA07o03m.jpg"
+            "example": "https://example.invalid/image.jpg"
           }
         }
       },
@@ -8114,12 +8109,12 @@
           "name": {
             "type": "string",
             "description": "多媒体名",
-            "example": "002iQMhagx07Fx0S4xxxx323o0E010.mp4"
+            "example": "video.mp4"
           },
           "url": {
             "type": "string",
             "description": "附件链接",
-            "example": "https://img.kookapp.cn/attachments/2020-12/11/asd.mp4"
+            "example": "https://example.invalid/video.mp4"
           },
           "file_type": {
             "description": "文件格式",
@@ -8159,7 +8154,7 @@
           },
           "url": {
             "type": "string",
-            "example": "https://img.kookapp.cn/attachments/2020-12/11/asd.txt"
+            "example": "https://example.invalid/file.txt"
           },
           "file_type": {
             "description": "文件格式",
@@ -8213,7 +8208,7 @@
           "id": {
             "type": "string",
             "description": "引用消息id",
-            "example": "1c4532f6-*********-93e9-6347f410f91c"
+            "example": "example_message_id"
           },
           "type": {
             "type": "integer",
@@ -8264,19 +8259,19 @@
         "properties": {
           "id": {
             "type": "string",
-            "example": 28444
+            "example": "example_user_id"
           },
           "username": {
             "type": "string",
-            "example": "example"
+            "example": "示例用户"
           },
           "full_name": {
             "type": "string",
-            "example": "example#1111"
+            "example": "示例用户#0001"
           },
           "avatar": {
             "type": "string",
-            "example": "***.jpg"
+            "example": "https://example.invalid/avatar.jpg"
           }
         }
       },
@@ -8333,7 +8328,7 @@
       "GuildEmojiId": {
         "type": "string",
         "description": "表情的id, 可以为Guild Emoji Id或Emoji Id",
-        "example": "1333609240026275/zTpnkS****0c80ck"
+        "example": "example_guild_id/example_emoji"
       },
       "ReactionUserListResponse": {
         "type": "object",
@@ -8386,7 +8381,7 @@
           "code": {
             "type": "string",
             "description": "私信会话 Code",
-            "example": "5c7ec6d021216c136c9198285c15ed47"
+            "example": "example_chat_code"
           },
           "last_read_time": {
             "type": "integer",
@@ -8413,7 +8408,7 @@
               "username": {
                 "type": "string",
                 "description": "目标用户名",
-                "example": "夏天1"
+                "example": "示例用户"
               },
               "online": {
                 "type": "boolean",
@@ -8423,7 +8418,7 @@
               "avatar": {
                 "type": "string",
                 "description": "头像图片链接",
-                "example": "https://xxx.jpg/icon"
+                "example": "https://example.invalid/avatar.jpg"
               }
             }
           }
@@ -8459,7 +8454,7 @@
       "ChatCode": {
         "type": "string",
         "description": "私聊会话 Code",
-        "example": "3b4aa448b8xxxxc87a1b3770792e7433"
+        "example": "example_chat_code"
       },
       "DirectMessage": {
         "type": "object",
@@ -8507,13 +8502,12 @@
           "role_id": {
             "type": "integer",
             "format": "unsigned integer",
-            "description": "角色id",
-            "example": 702
+            "description": "角色id"
           },
           "name": {
             "type": "string",
             "description": "角色名称",
-            "example": "管理员"
+            "example": "示例角色"
           },
           "color": {
             "type": "integer",
@@ -8561,7 +8555,7 @@
           "name": {
             "type": "string",
             "description": "表情的名称",
-            "example": "摇滚啊"
+            "example": "示例表情"
           },
           "id": {
             "$ref": "#/components/schemas/GuildEmojiId"
@@ -8583,9 +8577,9 @@
         "content": {
           "application/json": {
             "example": {
-              "channel_id": "10001",
+              "channel_id": "example_channel_id",
               "type": "user_id",
-              "value": "10002"
+              "value": "example_user_id"
             },
             "schema": {
               "type": "object",
@@ -8616,7 +8610,7 @@
                     "integer"
                   ],
                   "description": "根据 type 的值传入用户 ID 或角色 ID",
-                  "example": "2418239356"
+                  "example": "example_user_id"
                 }
               }
             }
@@ -8656,7 +8650,7 @@
                     "integer"
                   ],
                   "description": "根据 type 的值传入用户 ID 或角色 ID",
-                  "example": "2418239356"
+                  "example": "example_user_id"
                 },
                 "allow": {
                   "type": "integer",
@@ -8706,7 +8700,7 @@
                     "integer"
                   ],
                   "description": "根据 type 的值传入用户 ID 或角色 ID",
-                  "example": "2418239356"
+                  "example": "example_user_id"
                 }
               }
             }

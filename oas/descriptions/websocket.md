@@ -37,7 +37,7 @@ sn : 当前客户端处理成功的最后一条消息的 sn, 没有收到过任�
 session_id: 前一个链接中的 session_id , 参考 [信令 1 握手结果](#信令[1]%20HELLO)
 
 ```
-wss://test.kookapp.com:8888/gateway?{compress/token parameters}&resume=1&sn=5&session_id=20****ae-1fa4-4d19-805f-6f0f****d534
+wss://gateway.example.invalid/gateway?compress=1&token={token}&resume=1&sn=5&session_id={session_id}
 ```
 
 连接流程示意图：
@@ -82,7 +82,7 @@ wss://test.kookapp.com:8888/gateway?{compress/token parameters}&resume=1&sn=5&se
     "s": 1,
     "d": {
         "code": 0,
-        "session_id": "xxxx"
+        "session_id": "example_session_id"
     }
 }
 ```
@@ -226,7 +226,7 @@ wss://test.kookapp.com:8888/gateway?{compress/token parameters}&resume=1&sn=5&se
 {
     "s": 6,
     "d": {
-        "session_id": "xxxx-xxxxxx-xxx-xxx"
+        "session_id": "example_session_id"
     }
 }
 ```

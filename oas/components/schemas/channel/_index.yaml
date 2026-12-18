@@ -5,17 +5,17 @@ basic:
     id:
       type: string
       description: 服务器频道ID
-      example: '3321010478582000'
+      example: 'example_channel_id'
     guild_id:
       $ref: '../_index.yaml#/GuildId'
     user_id:
       description: 频道创建者id
       type: string
-      example: "1700000"
+      example: "example_user_id"
     parent_id:
       type: string
       description: 父分组频道id
-      example: "7480000000000000"
+      example: "example_parent_id"
     name:
       type: string
       description: 频道名称

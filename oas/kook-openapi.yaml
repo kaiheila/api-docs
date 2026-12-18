@@ -484,7 +484,7 @@ paths:
                       nonce:
                         type: string
                         description: 原样返回的字符串
-                        example: xxxx
+                        example: example_nonce
   /message/update:
     post:
       tags:
@@ -576,7 +576,7 @@ paths:
                 code: 0
                 message: 操作成功
                 data:
-                  - id: '1234567890'
+                  - id: 'example_user_id'
                     username: 示例用户
                     identify_num: '0001'
                     online: true
@@ -796,10 +796,10 @@ paths:
                 message: 操作成功
                 data:
                   items:
-                    - id: 12345678-1234-4123-8123-123456789abc
+                    - id: example_message_id
                       type: 1
                       content: 你好，KOOK
-                      author_id: '1234567890'
+                      author_id: 'example_user_id'
                       read_status: true
               schema:
                 allOf:
@@ -824,7 +824,7 @@ paths:
         content:
           application/json:
             example:
-              target_id: "10001"
+              target_id: "example_user_id"
               content: "Hello"
             schema:
               allOf:
@@ -855,7 +855,7 @@ paths:
                       msg_id:
                         type: string
                         description: 服务端生成的消息 id
-                        example: 50974c-364c983fa6cb
+                        example: example_message_id
                       msg_timestamp:
                         type: integer
                         description: 消息发送时间(ms, 服务器时间戳)
@@ -863,7 +863,7 @@ paths:
                       nonce:
                         type: string
                         description: 原样返回的字符串
-                        example: xxxx
+                        example: example_nonce
   /direct-message/update:
     post:
       tags:
@@ -952,7 +952,7 @@ paths:
                 code: 0
                 message: 操作成功
                 data:
-                  - id: '1234567890'
+                  - id: 'example_user_id'
                     username: 示例用户
                     identify_num: '0001'
                     online: true
@@ -1046,7 +1046,7 @@ paths:
                       url:
                         type: string
                         description: 网关的连接地址
-                        example: wss://xxxx
+                        example: wss://gateway.example.invalid/gateway
   /user/me:
     get:
       tags:
@@ -1079,7 +1079,7 @@ paths:
                               mobile:
                                 type: string
                                 description: 用户手机号，带掩码
-                                example: "110****2333"
+                                example: "example_mobile"
                               invited_count:
                                 type: integer
                                 description: 当前邀请注册的人数
@@ -1178,7 +1178,7 @@ paths:
                           url:
                             type: string
                             description: 资源url
-                            example: https://img.kookapp.cn/attachments/2021-01/18/xxxxxxxxx.txt
+                            example: https://example.invalid/file.txt
   /guild-role/list:
     get:
       tags:
@@ -1263,11 +1263,10 @@ paths:
                   type: integer
                   format: unsigned integer
                   description: 角色id
-                  example: 702
                 name:
                   type: string
                   description: 角色名称
-                  example: 管理员
+                  example: 示例角色
                 color:
                   type: integer
                   format: unsigned integer
@@ -1328,7 +1327,6 @@ paths:
                   type: integer
                   format: unsigned integer
                   description: 角色id
-                  example: 702
       responses:
         "200":
           description: OK
@@ -1455,7 +1453,7 @@ paths:
                           social_info:
                             type: string
                             description: 机器人显示给用户的社交信息
-                            example: test
+                            example: 示例社交信息
                           last_read:
                             type: integer
                             description: 用户上次查看的时间戳
@@ -1469,7 +1467,7 @@ paths:
                                 id:
                                   type: string
                                   description: 形象图片的 id
-                                  example: "11"
+                                  example: "example_image_id"
                                 url:
                                   type: string
                                   description: 形象图片的地址
@@ -1500,11 +1498,11 @@ paths:
                 social_info:
                   type: string
                   description: 机器人与用户的社交信息，500 字以内
-                  example: test
+                  example: 示例社交信息
                 img_id:
                   type: string
                   description: 表情 ID
-                  example: "1"
+                  example: "example_image_id"
       responses:
         "200":
           description: OK
@@ -1534,9 +1532,9 @@ paths:
                 data:
                   items:
                     - name: 示例表情
-                      id: 1234567890123456/Example
+                      id: example_guild_id/example_emoji
                       user_info:
-                        id: '1234567890'
+                        id: 'example_user_id'
                         username: 示例用户
                         identify_num: '0001'
                         online: true
@@ -1701,11 +1699,11 @@ paths:
                                     url_code:
                                       type: string
                                       description: 邀请码
-                                      example: XXX
+                                      example: example_invite_code
                                     url:
                                       type: string
                                       description: 邀请链接
-                                      example: https://kook.top/XXX
+                                      example: https://example.invalid/invite/example_invite_code
                                     user:
                                       $ref: "#/components/schemas/User"
   /invite/create:
@@ -1720,7 +1718,7 @@ paths:
         content:
           application/json:
             example:
-              guild_id: "10001"
+              guild_id: "example_guild_id"
             schema:
               type: object
               anyOf:
@@ -1773,7 +1771,7 @@ paths:
                           url:
                             type: string
                             description: 邀请链接
-                            example: https://kook.top/xxxx
+                            example: https://example.invalid/invite/example_invite_code
   /invite/delete:
     post:
       tags:
@@ -1792,7 +1790,7 @@ paths:
               properties:
                 url_code:
                   type: string
-                  example: XXX
+                  example: example_invite_code
                 guild_id:
                   $ref: "#/components/schemas/GuildId"
                 channel_id:

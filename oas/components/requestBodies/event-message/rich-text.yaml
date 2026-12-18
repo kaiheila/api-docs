@@ -23,7 +23,7 @@ text:
                       channel_name:
                         type: string
                         description: 频道名
-                        example: 一个频道
+                        example: 示例频道
                       mention:
                         $ref: '../../schemas/message/_index.yaml#/basic/properties/mention'
                       mention_all:

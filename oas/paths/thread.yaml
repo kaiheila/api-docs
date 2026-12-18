@@ -148,8 +148,8 @@ delete:
       content:
         application/json:
           example:
-            channel_id: "10001"
-            post_id: "10002"
+            channel_id: "example_channel_id"
+            post_id: "example_post_id"
           schema:
             type: object
             required:

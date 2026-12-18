@@ -34,7 +34,7 @@ index:
                                   role_id:
                                     type: string
                                     description: 角色id
-                                    example: 702
+                                    example: example_role_id
                               - $ref: '../components/schemas/_index.yaml#/GuildChannelPermission'
                         permission_users:
                           type: array
@@ -72,7 +72,7 @@ create:
                     data:
                       type: object
                       example:
-                        user_id: '2418200000'
+                        user_id: 'example_user_id'
                         allow: 2048
                         deny: 0
                       allOf:
@@ -105,7 +105,7 @@ update:
                     data:
                       type: object
                       example:
-                        user_id: '2418200000'
+                        user_id: 'example_user_id'
                         allow: 2048
                         deny: 0
                       allOf:

@@ -79,7 +79,7 @@ user-list:
               message: 操作成功
               data:
                 items:
-                  - id: '1234567890'
+                  - id: 'example_user_id'
                     username: 示例用户
                     identify_num: '0001'
                     online: true

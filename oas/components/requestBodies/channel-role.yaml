@@ -3,9 +3,9 @@ create:
   content:
     application/json:
       example:
-        channel_id: "10001"
+        channel_id: "example_channel_id"
         type: user_id
-        value: "10002"
+        value: "example_user_id"
       schema:
         type: object
         required:
@@ -27,7 +27,7 @@ create:
               - string
               - integer
             description: 根据 type 的值传入用户 ID 或角色 ID
-            example: "2418239356"
+            example: "example_user_id"
 
 update:
   required: true
@@ -54,7 +54,7 @@ update:
               - string
               - integer
             description: 根据 type 的值传入用户 ID 或角色 ID
-            example: "2418239356"
+            example: "example_user_id"
           allow:
             type: integer
             description: 默认为0,想要设置的允许的权限值
@@ -89,4 +89,4 @@ delete:
               - string
               - integer
             description: 根据 type 的值传入用户 ID 或角色 ID
-            example: "2418239356"
+            example: "example_user_id"

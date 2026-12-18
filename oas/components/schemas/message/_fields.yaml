@@ -1,7 +1,7 @@
 id:
   type: string
   description: 消息id
-  example: 1c4532f6-*********-93e9-6347f410f91c
+  example: example_message_id
 type:
   type: integer
   description: 消息类型, 1:文字消息, 2:图片消息，3:视频消息，4:文件消息， 8:音频消息，9:KMarkdown，10:card消息
@@ -39,12 +39,12 @@ embed:
   example:
     type: bili-video
     url: ''
-    origin_url: https://www.bilibili.com/video/XXXXX
-    av_no: 11J411E
-    iframe_path: https://player.bilibili.com/player.html?xxx=xxx
+    origin_url: https://example.invalid/video/example_video_id
+    av_no: example_video_id
+    iframe_path: https://example.invalid/player/example_video_id
     duration: 97
     title: Title
-    pic: https://**/lc01gi.jpg
+    pic: https://example.invalid/thumbnail.jpg
 embeds:
   type: array
   description: 超链接解析数据
@@ -81,7 +81,7 @@ quote:
     id:
       type: string
       description: 引用消息id
-      example: 1c4532f6-*********-93e9-6347f410f91c
+      example: example_message_id
     type:
       type: integer
       description: 引用消息类型
@@ -103,16 +103,16 @@ mention_part:
   properties:
     id:
       type: string
-      example: 28444
+      example: example_user_id
     username:
       type: string
-      example: example
+      example: 示例用户
     full_name:
       type: string
-      example: example#1111
+      example: 示例用户#0001
     avatar:
       type: string
-      example: '***.jpg'
+      example: 'https://example.invalid/avatar.jpg'
 mention_info:
   type: object
   properties:

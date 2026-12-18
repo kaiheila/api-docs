@@ -106,7 +106,7 @@ online:
                             description: 服务器id组成的数组, 代表与该用户所在的共同的服务器
                             items:
                               type: string
-                            example: ['601638990000000']
+                            example: ['example_guild_id']
 
 offline:
   content:
@@ -138,4 +138,4 @@ offline:
                             description: 服务器id组成的数组, 代表与该用户所在的共同的服务器
                             items:
                               type: string
-                            example: ['601638990000000']
+                            example: ['example_guild_id']
