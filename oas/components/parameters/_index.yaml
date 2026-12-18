@@ -35,7 +35,7 @@ MobileVerifiedParam:
 GuildChannelTypeParam:
   name: type
   in: query
-  description: 频道类型, `1`为文字，`2`为语音, 默认为`1`
+  description: 频道类型，`1` 为文字，`2` 为语音，`4` 为帖子，默认为 `1`
   schema:
     $ref: "../schemas/_index.yaml#/GuildChannelType"
 MessageListFlagParam:

@@ -2390,12 +2390,12 @@ paths:
               type: object
               required:
                 - guild_id
-                - target_id
+                - user_id
                 - type
               properties:
                 guild_id:
                   $ref: '#/components/schemas/id'
-                target_id:
+                user_id:
                   allOf:
                     - $ref: '#/components/schemas/properties-id'
                     - description: 目标用户ID
@@ -2425,12 +2425,12 @@ paths:
               type: object
               required:
                 - guild_id
-                - target_id
+                - user_id
                 - type
               properties:
                 guild_id:
                   $ref: '#/components/schemas/id'
-                target_id:
+                user_id:
                   allOf:
                     - $ref: '#/components/schemas/properties-id'
                     - description: 目标用户ID
@@ -2529,7 +2529,7 @@ paths:
                 type:
                   allOf:
                     - $ref: '#/components/schemas/properties-type'
-                  description: 频道类型, `1`为文字，`2`为语音, 默认为`1`
+                  description: 频道类型，`1` 为文字，`2` 为语音，`4` 为帖子，默认为 `1`
                 limit_amount:
                   type: integer
                   maximum: 99
@@ -2918,7 +2918,7 @@ paths:
             schema:
               type: object
               required:
-                - target_id
+                - msg_id
                 - content
               properties:
                 msg_id:
@@ -2951,8 +2951,7 @@ paths:
             schema:
               type: object
               required:
-                - target_id
-                - content
+                - msg_id
               properties:
                 msg_id:
                   $ref: '#/components/schemas/_fields_id'
@@ -3150,8 +3149,10 @@ paths:
           application/json:
             schema:
               type: object
+              required:
+                - chat_code
               properties:
-                target_id:
+                chat_code:
                   allOf:
                     - $ref: '#/components/schemas/ChatCode'
                   description: 私信会话Code
@@ -3260,7 +3261,7 @@ paths:
             schema:
               type: object
               required:
-                - target_id
+                - msg_id
                 - content
               properties:
                 msg_id:
@@ -3290,8 +3291,7 @@ paths:
             schema:
               type: object
               required:
-                - target_id
-                - content
+                - msg_id
               properties:
                 msg_id:
                   $ref: '#/components/schemas/_fields_id'
@@ -4031,6 +4031,7 @@ paths:
                                   type: object
                                   properties:
                                     channel_id:
+                                      description: 服务器邀请未指定频道时可为空字符串。
                                       $ref: '#/components/schemas/basic-properties-id'
                                     guild_id:
                                       $ref: '#/components/schemas/id'
@@ -4452,7 +4453,7 @@ components:
     GuildChannelTypeParam:
       name: type
       in: query
-      description: 频道类型, `1`为文字，`2`为语音, 默认为`1`
+      description: 频道类型，`1` 为文字，`2` 为语音，`4` 为帖子，默认为 `1`
       schema:
         $ref: '#/components/schemas/properties-type'
     MessageListFlagParam:
@@ -5002,7 +5003,8 @@ components:
           enum:
             - 1
             - 2
-          description: 频道类型，`1`为文字频道，`2`为语音频道
+            - 4
+          description: 频道类型，`1` 为文字频道，`2` 为语音频道，`4` 为帖子频道
         level:
           type: integer
           description: 频道排序
@@ -5058,7 +5060,8 @@ components:
       enum:
         - 1
         - 2
-      description: 频道类型，`1`为文字频道，`2`为语音频道
+        - 4
+      description: 频道类型，`1` 为文字频道，`2` 为语音频道，`4` 为帖子频道
     GuildChannelPermission:
       type: object
       required:

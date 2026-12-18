@@ -81,7 +81,7 @@ create:
               type:
                 allOf:
                   - $ref: '../components/schemas/_index.yaml#/GuildChannelType'
-                description: 频道类型, `1`为文字，`2`为语音, 默认为`1`
+                description: 频道类型，`1` 为文字，`2` 为语音，`4` 为帖子，默认为 `1`
               limit_amount:
                 type: integer
                 maximum: 99

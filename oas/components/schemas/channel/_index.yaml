@@ -29,7 +29,8 @@ basic:
       enum:
         - 1
         - 2
-      description: 频道类型，`1`为文字频道，`2`为语音频道
+        - 4
+      description: 频道类型，`1` 为文字频道，`2` 为语音频道，`4` 为帖子频道
     level:
       type: integer
       description: 频道排序

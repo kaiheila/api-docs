@@ -16,7 +16,7 @@ info:
   description:
     $ref: "./descriptions/_index.yaml#/intro"
 
-# 如需合并，请执行：npx @redocly/openapi-cli bundle ./api-docs/oas/kaiheila-openapi.yaml -o ./api-docs/oas/kaiheila-openapi-bundled.yaml
+# 如需合并，请执行：npx @redocly/cli bundle ./oas/kook-openapi.yaml -o ./oas/kook-openapi-bundled.yaml
 tags:
   - name: 将Bot连接到 KOOK 服务器
     description: 使用Websocket或Webhook将Bot连接至服务器
@@ -330,12 +330,12 @@ paths:
               type: object
               required:
                 - guild_id
-                - target_id
+                - user_id
                 - type
               properties:
                 guild_id:
                   $ref: "#/components/schemas/GuildId"
-                target_id:
+                user_id:
                   allOf:
                     - $ref: "#/components/schemas/UserId"
                     - description: 目标用户ID
@@ -365,12 +365,12 @@ paths:
               type: object
               required:
                 - guild_id
-                - target_id
+                - user_id
                 - type
               properties:
                 guild_id:
                   $ref: "#/components/schemas/GuildId"
-                target_id:
+                user_id:
                   allOf:
                     - $ref: "#/components/schemas/UserId"
                     - description: 目标用户ID
@@ -469,7 +469,7 @@ paths:
             schema:
               type: object
               required:
-                - target_id
+                - msg_id
                 - content
               properties:
                 msg_id:
@@ -502,8 +502,7 @@ paths:
             schema:
               type: object
               required:
-                - target_id
-                - content
+                - msg_id
               properties:
                 msg_id:
                   $ref: "./components/schemas/message/_index.yaml#/basic/properties/id"
@@ -701,8 +700,10 @@ paths:
           application/json:
             schema:
               type: object
+              required:
+                - chat_code
               properties:
-                target_id:
+                chat_code:
                   allOf:
                     - $ref: "#/components/schemas/ChatCode"
                   description: 私信会话Code
@@ -811,7 +812,7 @@ paths:
             schema:
               type: object
               required:
-                - target_id
+                - msg_id
                 - content
               properties:
                 msg_id:
@@ -841,8 +842,7 @@ paths:
             schema:
               type: object
               required:
-                - target_id
-                - content
+                - msg_id
               properties:
                 msg_id:
                   $ref: "./components/schemas/message/_index.yaml#/basic/properties/id"
@@ -1580,6 +1580,7 @@ paths:
                                   type: object
                                   properties:
                                     channel_id:
+                                      description: 服务器邀请未指定频道时可为空字符串。
                                       $ref: "#/components/schemas/GuildChannelId"
                                     guild_id:
                                       $ref: "#/components/schemas/GuildId"
