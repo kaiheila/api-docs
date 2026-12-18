@@ -2202,7 +2202,6 @@ paths:
       parameters:
         - $ref: '#/components/parameters/GuildIdParam'
         - $ref: '#/components/parameters/GuildChannelIdParam'
-          required: false
         - name: search
           in: query
           description: 搜索关键字，在用户名或昵称中搜索

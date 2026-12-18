@@ -41,7 +41,6 @@ user-list:
     parameters:
       - $ref: '../components/parameters/_index.yaml#/GuildIdParam'
       - $ref: '../components/parameters/_index.yaml#/GuildChannelIdParam'
-        required: false
       - name: search
         in: query
         description: 搜索关键字，在用户名或昵称中搜索

@@ -248,8 +248,7 @@
             "$ref": "#/components/parameters/GuildIdParam"
           },
           {
-            "$ref": "#/components/parameters/GuildChannelIdParam",
-            "required": false
+            "$ref": "#/components/parameters/GuildChannelIdParam"
           },
           {
             "name": "search",
