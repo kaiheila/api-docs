@@ -22,6 +22,8 @@
 | id          | string  | 消息 ID          |
 | type        | int     | 消息类型         |
 | author_id   | string  | 作者的用户 ID    |
+| author      | object  | 消息列表中可返回的作者信息，查询单条消息时可能不返回，请使用 `author_id` 判断发送者 |
+| updated_at  | int     | 最后编辑时间戳（毫秒），未编辑时为 `0` |
 | content     | string  | 消息内容         |
 | embeds      | array   | 超链接解析数据   |
 | attachments | array   | 附加的多媒体数据 |

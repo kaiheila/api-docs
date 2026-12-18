@@ -33,7 +33,7 @@
 | 参数名     | 类型   | 说明                                                       |
 | ---------- | ------ | ---------------------------------------------------------- |
 | guild_id   | string | 服务器 id                                                  |
-| channel_id | string | 频道 id                                                    |
+| channel_id | string | 频道 id，服务器邀请未指定频道时可为 `""` |
 | url_code   | string | url code                                                   |
 | url        | string | 地址                                                       |
 | user       | object | 用户,参见[user](https://developer.kookapp.cn/doc/objects) |
