@@ -291,7 +291,7 @@ after: 查询参考消息之后的消息，不包括参考消息
 | 参数名 | 位置  | 类型   | 必需  | 说明                                                                           |
 | ------ | ----- | ------ | ----- | ------------------------------------------------------------------------------ |
 | msg_id | query | string | true  | 消息的 id                                                                      |
-| emoji  | query | string | false | emoji 的 id, 可以为 GuildEmoji 或者 Emoji, 注意：在 get 中，应该进行 urlencode |
+| emoji  | query | string | true  | emoji 的 id，可以为 GuildEmoji 或者 Emoji，请对查询参数值进行 URL 编码 |
 
 ### 返回参数说明
 
