@@ -1,0 +1,235 @@
+create:
+  post:
+    tags:
+      - 消息模板相关接口
+    summary: 创建模板
+    operationId: kookTemplateCreate
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/template
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - title
+              - content
+            properties:
+              title:
+                type: string
+                description: 模板标题
+              content:
+                type: string
+                description: 模板内容
+              test_data:
+                type: string
+                description: 测试数据的 JSON 字符串
+              msgtype:
+                type: integer
+                description: 消息类型
+              type:
+                type: integer
+                description: 模板类型
+              test_channel:
+                type: string
+                description: 测试频道 ID
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        model:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            content:
+                              type: string
+                            type:
+                              type: integer
+                            status:
+                              type: integer
+                            test_data:
+                              type: string
+                            test_channel:
+                              type: string
+                            title:
+                              type: string
+                            msgtype:
+                              type: integer
+delete:
+  post:
+    tags:
+      - 消息模板相关接口
+    summary: 删除模板
+    operationId: kookTemplateDelete
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/template
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - id
+            properties:
+              id:
+                type: string
+                description: 模板 ID
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - code
+                - message
+              properties:
+                code:
+                  type: integer
+                message:
+                  type: string
+list:
+  get:
+    tags:
+      - 消息模板相关接口
+    summary: 获取模板列表
+    operationId: kookTemplateList
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/template
+    parameters:
+      - $ref: '../components/parameters/_index.yaml#/PageNumberParam'
+      - $ref: '../components/parameters/_index.yaml#/PageSizeParam'
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        items:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                              title:
+                                type: string
+                              type:
+                                type: integer
+                              status:
+                                type: integer
+                              test_channel:
+                                type: string
+                              msgtype:
+                                type: integer
+                              content:
+                                type: string
+                              test_data:
+                                type: string
+                        meta:
+                          type: object
+                          properties:
+                            currentPage:
+                              type: integer
+                            pageCount:
+                              type: integer
+                            perPage:
+                              type: integer
+                            totalCount:
+                              type: integer
+                        sort:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              format: int64
+update:
+  post:
+    tags:
+      - 消息模板相关接口
+    summary: 更新模板
+    operationId: kookTemplateUpdate
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/template
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - id
+            properties:
+              id:
+                type: string
+                description: 模板 ID
+              title:
+                type: string
+                description: 模板标题
+              content:
+                type: string
+                description: 模板内容
+              test_data:
+                type: string
+                description: 测试数据的 JSON 字符串
+              msgtype:
+                type: integer
+                description: 消息类型
+              type:
+                type: integer
+                description: 模板类型
+              test_channel:
+                type: string
+                description: 测试频道 ID
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        model:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            content:
+                              type: string
+                            type:
+                              type: integer
+                            status:
+                              type: integer
+                            test_data:
+                              type: string
+                            test_channel:
+                              type: string
+                            title:
+                              type: string
+                            msgtype:
+                              type: integer

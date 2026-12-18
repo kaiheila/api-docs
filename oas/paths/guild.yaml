@@ -41,7 +41,6 @@ user-list:
     parameters:
       - $ref: '../components/parameters/_index.yaml#/GuildIdParam'
       - $ref: '../components/parameters/_index.yaml#/GuildChannelIdParam'
-        required: false
       - name: search
         in: query
         description: 搜索关键字，在用户名或昵称中搜索
@@ -75,6 +74,27 @@ user-list:
         description: OK
         content:
           application/json:
+            example:
+              code: 0
+              message: 操作成功
+              data:
+                items:
+                  - id: 'example_user_id'
+                    username: 示例用户
+                    identify_num: '0001'
+                    online: true
+                    bot: false
+                    nickname: 示例昵称
+                    roles: []
+                meta:
+                  page: 1
+                  page_total: 1
+                  page_size: 50
+                  total: 1
+                sort: {}
+                user_count: 1
+                online_count: 1
+                offline_count: 0
             schema:
               allOf:
                 - $ref: '../components/schemas/_index.yaml#/BasicResponse'
@@ -102,3 +122,75 @@ user-list:
                               type: integer
                               description: 离线用户数量
                               example: 7
+boost-history:
+  get:
+    tags:
+      - 助力记录相关接口
+    summary: 服务器助力历史
+    operationId: kookGuildBoostHistory
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/guild
+    parameters:
+      - name: guild_id
+        in: query
+        description: 服务器 id
+        required: true
+        schema:
+          type: string
+      - name: start_time
+        in: query
+        description: unix 时间戳，时间范围的开始时间
+        required: false
+        schema:
+          type: integer
+      - name: end_time
+        in: query
+        description: unix 时间戳，时间范围的结束时间
+        required: false
+        schema:
+          type: integer
+      - $ref: '../components/parameters/_index.yaml#/PageNumberParam'
+      - $ref: '../components/parameters/_index.yaml#/PageSizeParam'
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        items:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              user_id:
+                                type: string
+                              guild_id:
+                                type: string
+                              start_time:
+                                type: integer
+                                format: int64
+                              end_time:
+                                type: integer
+                                format: int64
+                              user:
+                                type: object
+                        meta:
+                          type: object
+                          properties:
+                            page:
+                              type: integer
+                            page_total:
+                              type: integer
+                            page_size:
+                              type: integer
+                            total:
+                              type: integer
+                        sort:
+                          type: object

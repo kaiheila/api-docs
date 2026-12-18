@@ -5,7 +5,12 @@ index:
     summary: 频道角色权限详情
     operationId: getChannelRoleById
     parameters:
-      - $ref: '../components/parameters/_index.yaml#/GuildChannelIdParam'
+      - name: channel_id
+        in: query
+        required: true
+        description: 频道 ID
+        schema:
+          $ref: '../components/schemas/_index.yaml#/GuildChannelId'
     responses:
       '200':
         description: OK
@@ -29,7 +34,7 @@ index:
                                   role_id:
                                     type: string
                                     description: 角色id
-                                    example: 702
+                                    example: example_role_id
                               - $ref: '../components/schemas/_index.yaml#/GuildChannelPermission'
                         permission_users:
                           type: array
@@ -67,7 +72,7 @@ create:
                     data:
                       type: object
                       example:
-                        user_id: '2418200000'
+                        user_id: 'example_user_id'
                         allow: 2048
                         deny: 0
                       allOf:
@@ -100,7 +105,7 @@ update:
                     data:
                       type: object
                       example:
-                        user_id: '2418200000'
+                        user_id: 'example_user_id'
                         allow: 2048
                         deny: 0
                       allOf:
@@ -117,6 +122,7 @@ delete:
     tags:
       - 服务器频道相关接口
     summary: 删除频道角色权限
+    operationId: kookChannelRoleDelete
     requestBody:
       $ref: '../components/requestBodies/channel-role.yaml#/delete'
     responses:
@@ -132,3 +138,43 @@ delete:
                     data:
                       type: object
                       example: {}
+sync:
+  post:
+    tags:
+      - 服务器频道相关接口
+    summary: 同步频道角色权限
+    operationId: kookChannelRoleSync
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/channel
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - channel_id
+            properties:
+              channel_id:
+                type: string
+                description: 频道 ID
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        permission_overwrites:
+                          type: array
+                          items:
+                            type: object
+                        permission_users:
+                          type: array
+                          items: {}

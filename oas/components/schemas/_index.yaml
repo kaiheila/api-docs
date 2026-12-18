@@ -16,6 +16,28 @@ BasicResponse:
       type: object
       description: 返回数据
 
+ReactionUserListResponse:
+  type: object
+  required:
+    - message
+    - code
+  properties:
+    code:
+      $ref: '#/BasicResponse/properties/code'
+    message:
+      $ref: '#/BasicResponse/properties/message'
+    data:
+      type: array
+      items:
+        allOf:
+          - $ref: '#/User'
+          - type: object
+            properties:
+              reaction_time:
+                type: integer
+                description: 用户添加回应的毫秒时间戳
+                example: 1612323994414
+
 BasicEvent:
   $ref: './events/basic.yaml'
 
@@ -33,7 +55,7 @@ MessageEvent:
           description: 与extra字段中的type相同，为1-10
         author_id:
           description: 发送者的用户id
-          example: '2418200000'
+          example: 'example_user_id'
         extra:
           type: object
           properties:
@@ -82,7 +104,7 @@ SystemEvent:
               example: 255
             author_id:
               description: 发送者id, 1 代表系统
-              example: 1
+              example: '1'
             content:
               example: '[系统消息]'
             extra:
@@ -93,13 +115,13 @@ SystemEvent:
                 body:
                   type: object
             msg_id:
-              example: '63d6a934-xxxx-a1f02c255213'
+              example: 'example_message_id'
             msg_timestamp:
               example: 1612704007683
             nonce:
               example: ''
             verify_token:
-              example: 'xxx'
+              example: 'example_verify_token'
 
 PersonEvent:
   type: object
@@ -193,7 +215,6 @@ GuildRoleId:
   type: integer
   format: unsigned integer
   description: 服务器角色id
-  example: 113
 
 Message:
   $ref: './message/_index.yaml#/basic'
@@ -205,13 +226,12 @@ SendMessageRequest:
   properties:
     type:
       type: integer
-      description: 消息类型, 见[type], 不传默认为`1`, 代表文本类型。`9`代表 kmarkdown 消息, `10`代表卡片消息。
+      description: 1 为文本，9 为 KMarkdown，10 为卡片消息。频道消息默认为 9，私信默认为 1。
       enum:
         - 1
         - 9
         - 10
       example: 9
-      default: 1
     content:
       type: string
       description: 消息内容（为了保障消息正常发出，请不要超过8000字符）
@@ -222,18 +242,24 @@ SendMessageRequest:
     nonce:
       type: string
       description: nonce, 服务端不做处理, 原样返回
+    template_id:
+      type: string
+      description: 模板消息 ID。使用模板时，content 作为模板输入。
+    reply_msg_id:
+      type: string
+      description: 当前消息回复的用户消息 ID。
 
 GuildEmojiId:
   type: string
   description: 表情的id, 可以为Guild Emoji Id或Emoji Id
-  example: 1333609240026275/zTpnkS****0c80ck
+  example: example_guild_id/example_emoji
 UserChat:
   type: object
   properties:
     code:
       type: string
       description: 私信会话 Code
-      example: '5c7ec6d021216c136c9198285c15ed47'
+      example: 'example_chat_code'
     last_read_time:
       type: integer
       description: 上次阅读消息的时间 (毫秒)
@@ -255,7 +281,7 @@ UserChat:
         username:
           type: string
           description: 目标用户名
-          example: 夏天1
+          example: 示例用户
         online:
           type: boolean
           description: 是否在线
@@ -263,7 +289,7 @@ UserChat:
         avatar:
           type: string
           description: 头像图片链接
-          example: 'https://xxx.jpg/icon'
+          example: 'https://example.invalid/avatar.jpg'
 UserChatDetail:
   allOf:
     - $ref: '#/UserChat'
@@ -285,7 +311,7 @@ UserChatDetail:
 ChatCode:
   type: string
   description: 私聊会话 Code
-  example: '3b4aa448b8xxxxc87a1b3770792e7433'
+  example: 'example_chat_code'
 
 DirectMessage:
   type: object
@@ -299,17 +325,32 @@ DirectMessage:
       description: 作者的用户ID
       allOf:
         - $ref: '#/UserId'
+    author:
+      description: 私信列表中的作者信息，查询单条私信时可能不返回
+      allOf:
+        - $ref: '#/User'
+    create_at:
+      type: integer
+      format: int64
+      description: 消息创建时间戳（毫秒）
+    updated_at:
+      type: integer
+      format: int64
+      description: 最后编辑时间戳（毫秒），未编辑时为 0
     content:
       type: string
       description: 消息内容
     embeds:
       $ref: './message/_index.yaml#/basic/properties/embeds'
     attachments:
-      type: object
+      type: array
+      items: {}
     reactions:
       $ref: './message/_index.yaml#/basic/properties/reactions'
     quote:
-      $ref: './message/_index.yaml#/basic/properties/quote'
+      anyOf:
+        - $ref: './message/_index.yaml#/basic/properties/quote'
+        - type: 'null'
     read_status:
       type: boolean
       description: 是否已读
@@ -320,11 +361,10 @@ GuildRole:
       type: integer
       format: unsigned integer
       description: 角色id
-      example: 702
     name:
       type: string
       description: 角色名称
-      example: 管理员
+      example: 示例角色
     color:
       type: integer
       format: unsigned integer
@@ -362,7 +402,7 @@ GuildEmoji:
     name:
       type: string
       description: 表情的名称
-      example: 摇滚啊
+      example: 示例表情
     id:
       $ref: '#/GuildEmojiId'
     user_info:

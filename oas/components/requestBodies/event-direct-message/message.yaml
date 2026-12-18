@@ -37,7 +37,7 @@ update:
                           content:
                             type: string
                             description: 更新后的文本
-                            example: 'asdaaad'
+                            example: '示例消息'
                           updated_at:
                             type: integer
                             description: 更新时间戳(毫秒)

@@ -5,11 +5,10 @@ basic:
       type: integer
       format: unsigned integer
       description: 角色id
-      example: 702
     name:
       type: string
       description: 角色名称
-      example: 管理员
+      example: 示例角色
     color:
       type: integer
       format: unsigned integer

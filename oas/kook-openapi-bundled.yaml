@@ -362,7 +362,7 @@ info:
 
     ```
 
-    Authorization: Bot BHsTZ4232tLatgV5AFyjoqZGAHHmpl9mTxYQ/u4/80=
+    Authorization: Bot {token}
 
     ```
 
@@ -1372,6 +1372,24 @@ tags:
     description: 亲密度相关接口
   - name: 附件相关接口
     description: 附件相关接口
+  - name: 黑名单相关接口
+    description: 查询黑名单，添加或移除黑名单用户。
+  - name: 助力记录相关接口
+    description: 查询服务器的助力记录。
+  - name: 帖子分区相关接口
+    description: 查询帖子频道的分区。
+  - name: 帖子相关接口
+    description: 管理帖子、评论和回复。
+  - name: 消息模板相关接口
+    description: 查询和管理消息模板。
+  - name: 好友相关接口
+    description: 管理好友、好友申请和屏蔽列表。
+  - name: 游戏与动态相关接口
+    description: 管理游戏信息和用户动态。
+  - name: 语音连接相关接口
+    description: 建立、维护和断开语音连接。
+  - name: 服务器徽章相关接口
+    description: 获取服务器徽章。
   - name: 事件通知介绍
     description: "# 事件结构/格式说明\r\n\r\n当 websocket 或 webhook 收到 `s=0` 的消息时，代表当前收到的消息是事件(包含用户的聊天消息及系统的通知消息等)。本文会具体描述所有的事件类型，并且明确其字段的含义。开发者可以根据本文档做出相应的开发处理。\r\n\r\n## 事件基本结构及含义说明\r\n\r\n目前所有的消息都会有如下的结构：\r\n\r\n```json\r\n{\r\n  \"s\": 0, // 信令类型\r\n  \"d\": {} //数据\r\n}\r\n```\r\n\r\n本文主要讲述的是当 `s=0` 时，data 的数据结构，信令的具体含义参见[websocket](https://developer.kookapp.cn/doc/websocket).\r\n\r\n## 事件主要格式\r\n\r\n### 格式说明\r\n\r\n| 字段          | 类型   | 说明                                                                                               |\r\n| ------------- | ------ |--------------------------------------------------------------------------------------------------|\r\n| channel_type  | string | 消息通道类型, `GROUP` 为组播消息, `PERSON` 为单播消息, `BROADCAST` 为广播消息                                         |\r\n| type          | int    | 1:文字消息, 2:图片消息，3:视频消息，4:文件消息， 8:音频消息，9:KMarkdown，10:card 消息，255:系统消息, 其它的暂未开放                    |\r\n| target_id     | string | 发送目的, 频道消息类时, 代表的是频道 channel_id，如果 channel_type 为 `GROUP` 组播且 type 为 `255` 系统消息时，则代表服务器 guild_id |\r\n| author_id     | string | 发送者 id, 1 代表系统                                                                                   |\r\n| content       | string | 消息内容, 文件，图片，视频时，content 为 url                                                                    |\r\n| msg_id        | string | 消息的 id                                                                                           |\r\n| msg_timestamp | int    | 消息发送时间的毫秒时间戳                                                                                     |\r\n| nonce         | string | 随机串，与用户消息发送 api 中传的 nonce 保持一致                                                                   |\r\n| extra         | mixed  | 不同的消息类型，结构不一致                                                                                    |\r\n\r\n### 文字频道消息 extra 说明\r\n\r\n**当 type 非系统消息(255)时**\r\n\r\n| 字段          | 类型    | 说明                                                                             |\r\n| ------------- | ------- | -------------------------------------------------------------------------------- |\r\n| type          | int     | 同上面 type                                                                      |\r\n| guild_id      | string  | 服务器 id                                                                        |\r\n| channel_name  | string  | 频道名                                                                           |\r\n| mention       | Array   | 提及到的用户 id 的列表                                                           |\r\n| mention_all   | boolean | 是否 mention 所有用户                                                            |\r\n| mention_roles | Array   | mention 用户角色的数组                                                           |\r\n| mention_here  | boolean | 是否 mention 在线用户                                                            |\r\n| author        | Map     | 用户信息, 见[对象-用户 User](https://developer.kookapp.cn/doc/objects#用户User) |\r\n\r\n### 系统事件消息 extra 说明\r\n\r\n**当 type 为系统消息(255)时**\r\n\r\n| 字段 | 类型   | 说明                                         |\r\n| ---- | ------ | -------------------------------------------- |\r\n| type | string | 标识该事件的类型                             |\r\n| body | Map    | 该事件关联的具体数据, 详见各系统消息事件示例 |\r\n"
   - name: 消息相关事件
@@ -1510,8 +1528,7 @@ paths:
 
         ```
 
-        wss://test.kookapp.com:8888/gateway?{compress/token
-        parameters}&resume=1&sn=5&session_id=20****ae-1fa4-4d19-805f-6f0f****d534
+        wss://gateway.example.invalid/gateway?compress=1&token={token}&resume=1&sn=5&session_id={session_id}
 
         ```
 
@@ -1583,7 +1600,7 @@ paths:
             "s": 1,
             "d": {
                 "code": 0,
-                "session_id": "xxxx"
+                "session_id": "example_session_id"
             }
         }
 
@@ -1812,7 +1829,7 @@ paths:
         {
             "s": 6,
             "d": {
-                "session_id": "xxxx-xxxxxx-xxx-xxx"
+                "session_id": "example_session_id"
             }
         }
 
@@ -1873,8 +1890,8 @@ paths:
             "d": {
                 "type": 255,
                 "channel_type": "WEBHOOK_CHALLENGE", //表示这是一个验证请求 
-                "challenge" : "bkes654x09XY" , //客户端需要原样返回
-                "verify_token": "xxxxxx",   //机器人的token
+                "challenge" : "example_challenge" , //客户端需要原样返回
+                "verify_token": "example_verify_token",   //机器人的token
             }
         }
 
@@ -1887,7 +1904,7 @@ paths:
         ```json
 
         {
-            "encrypt": "adfw232sdssdfadfas98XX......" // 加密字符串，解密方法请看下方的消息解密模块
+            "encrypt": "example_encrypt" // 加密字符串，解密方法请看下方的消息解密模块
         }
 
         ```
@@ -1901,7 +1918,7 @@ paths:
         ```javascript
 
         { 
-            "challenge": "bkes654x09XY" // 应用需要原样返回的值 
+            "challenge": "example_challenge" // 应用需要原样返回的值
         }
 
         ```
@@ -1956,7 +1973,7 @@ paths:
         ```json
 
         {
-            "encrypt": "adfw232sdssdfadfas98XX......" // 加密字符串，解密方法请看下方的消息解密模块
+            "encrypt": "example_encrypt" // 加密字符串，解密方法请看下方的消息解密模块
         }
 
         ```
@@ -2013,9 +2030,9 @@ paths:
 
         ```php
 
-        $encryptKey = "testKey";
+        $encryptKey = "example_encrypt_key";
 
-        $data = "kookapp's bot is awesome";
+        $data = "example_message";
 
         $encrypt = encryptData($data, $encryptKey);
 
@@ -2106,6 +2123,7 @@ paths:
           description: 代表排序的字段, 比如-id代表id按DESC排序，id代表id按ASC排序。不一定有, 如果有，接口中会声明支持的排序字段。
           schema:
             type: string
+            example: id
       responses:
         '200':
           description: OK
@@ -2183,7 +2201,6 @@ paths:
       parameters:
         - $ref: '#/components/parameters/GuildIdParam'
         - $ref: '#/components/parameters/GuildChannelIdParam'
-          required: false
         - name: search
           in: query
           description: 搜索关键字，在用户名或昵称中搜索
@@ -2217,6 +2234,27 @@ paths:
           description: OK
           content:
             application/json:
+              example:
+                code: 0
+                message: 操作成功
+                data:
+                  items:
+                    - id: example_user_id
+                      username: 示例用户
+                      identify_num: '0001'
+                      online: true
+                      bot: false
+                      nickname: 示例昵称
+                      roles: []
+                  meta:
+                    page: 1
+                    page_total: 1
+                    page_size: 50
+                    total: 1
+                  sort: {}
+                  user_count: 1
+                  online_count: 1
+                  offline_count: 0
               schema:
                 allOf:
                   - $ref: '#/components/schemas/BasicResponse'
@@ -2251,6 +2289,7 @@ paths:
       summary: 修改服务器中的用户昵称
       operationId: changeUserNickname
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -2281,6 +2320,7 @@ paths:
       summary: 离开服务器
       operationId: leaveGuild
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -2304,6 +2344,7 @@ paths:
       summary: 踢出服务器
       operationId: kickUserById
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -2384,18 +2425,19 @@ paths:
       summary: 添加服务器闭麦或静音
       operationId: muteUserById
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               type: object
               required:
                 - guild_id
-                - target_id
+                - user_id
                 - type
               properties:
                 guild_id:
                   $ref: '#/components/schemas/id'
-                target_id:
+                user_id:
                   allOf:
                     - $ref: '#/components/schemas/properties-id'
                     - description: 目标用户ID
@@ -2419,18 +2461,19 @@ paths:
       summary: 删除服务器闭麦或静音
       operationId: unmuteUserById
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               type: object
               required:
                 - guild_id
-                - target_id
+                - user_id
                 - type
               properties:
                 guild_id:
                   $ref: '#/components/schemas/id'
-                target_id:
+                user_id:
                   allOf:
                     - $ref: '#/components/schemas/properties-id'
                     - description: 目标用户ID
@@ -2458,6 +2501,11 @@ paths:
         - $ref: '#/components/parameters/PageSizeParam'
         - $ref: '#/components/parameters/GuildIdParam'
         - $ref: '#/components/parameters/GuildChannelTypeParam'
+        - name: parent_id
+          in: query
+          description: 父分组频道 ID
+          schema:
+            type: string
       responses:
         '200':
           description: OK
@@ -2490,6 +2538,12 @@ paths:
           description: 目标频道id
           schema:
             $ref: '#/components/schemas/basic-properties-id'
+        - name: need_children
+          in: query
+          description: 是否返回子频道
+          schema:
+            type: boolean
+            default: false
       responses:
         '200':
           description: OK
@@ -2509,6 +2563,7 @@ paths:
       summary: 创建频道
       operationId: createChannel
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -2527,9 +2582,19 @@ paths:
                   type: string
                   description: 频道名称
                 type:
-                  allOf:
-                    - $ref: '#/components/schemas/properties-type'
-                  description: 频道类型, `1`为文字，`2`为语音, 默认为`1`
+                  type: integer
+                  enum:
+                    - 1
+                    - 2
+                    - 4
+                  description: 频道类型，`1` 为文字，`2` 为语音，`4` 为帖子，默认为 `1`
+                is_category:
+                  type: integer
+                  enum:
+                    - 0
+                    - 1
+                  default: 0
+                  description: 设为 1 时创建分组，此时只传 guild_id、name 和 is_category。
                 limit_amount:
                   type: integer
                   maximum: 99
@@ -2560,6 +2625,7 @@ paths:
       summary: 删除频道
       operationId: deleteChannelById
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -2582,9 +2648,9 @@ paths:
         - 服务器频道相关接口
       summary: 查询语音频道内用户
       operationId: getVoiceChannelUsers
-      description: 只能在语音频道之间移动，用户也必须在其他语音频道在线才能够移动到目标频道。
+      description: 查询指定语音频道中的用户。
       parameters:
-        - name: target_id
+        - name: channel_id
           required: true
           in: query
           description: 目标频道id, 需要是语音频道
@@ -2616,15 +2682,16 @@ paths:
       operationId: moveUsersInVoiceChannel
       description: 只能在语音频道之间移动，用户也必须在其他语音频道在线才能够移动到目标频道。
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               type: object
               required:
-                - channel_id
+                - target_id
                 - user_ids
               properties:
-                channel_id:
+                target_id:
                   allOf:
                     - $ref: '#/components/schemas/basic-properties-id'
                     - description: 目标频道id, 需要是语音频道
@@ -2658,7 +2725,12 @@ paths:
       summary: 频道角色权限详情
       operationId: getChannelRoleById
       parameters:
-        - $ref: '#/components/parameters/GuildChannelIdParam'
+        - name: channel_id
+          in: query
+          required: true
+          description: 频道 ID
+          schema:
+            $ref: '#/components/schemas/basic-properties-id'
       responses:
         '200':
           description: OK
@@ -2682,7 +2754,7 @@ paths:
                                     role_id:
                                       type: string
                                       description: 角色id
-                                      example: 702
+                                      example: example_role_id
                                 - $ref: '#/components/schemas/GuildChannelPermission'
                           permission_users:
                             type: array
@@ -2719,7 +2791,7 @@ paths:
                       data:
                         type: object
                         example:
-                          user_id: '2418200000'
+                          user_id: example_user_id
                           allow: 2048
                           deny: 0
                         allOf:
@@ -2751,7 +2823,7 @@ paths:
                       data:
                         type: object
                         example:
-                          user_id: '2418200000'
+                          user_id: example_user_id
                           allow: 2048
                           deny: 0
                         allOf:
@@ -2767,6 +2839,7 @@ paths:
       tags:
         - 服务器频道相关接口
       summary: 删除频道角色权限
+      operationId: kookChannelRoleDelete
       requestBody:
         $ref: '#/components/requestBodies/delete'
       responses:
@@ -2822,6 +2895,20 @@ paths:
           description: OK
           content:
             application/json:
+              example:
+                code: 0
+                message: 操作成功
+                data:
+                  items:
+                    - id: example_message_id
+                      type: 1
+                      content: 你好，KOOK
+                      author:
+                        id: example_user_id
+                        username: 示例用户
+                        identify_num: '0001'
+                        online: true
+                        bot: false
               schema:
                 allOf:
                   - $ref: '#/components/schemas/BasicResponse'
@@ -2843,6 +2930,7 @@ paths:
       description: 获取消息详情
       parameters:
         - name: msg_id
+          required: true
           in: query
           description: 消息id
           schema:
@@ -2866,6 +2954,7 @@ paths:
       summary: 发送频道聊天消息
       operationId: sendChannelMessage
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -2881,8 +2970,7 @@ paths:
                       description: 目标频道 id
                     temp_target_id:
                       type: string
-                      description: >-
-                        用户id,如果传了，代表该消息是临时消息，该消息不会存数据库，但是会在频道内只给该用户推送临时消息。用于在频道内针对用户的操作进行单独的回应通知等。
+                      description: 用户id,如果传了，代表该消息是临时消息，该消息不会存数据库，但是会在频道内只给该用户推送临时消息。用于在频道内针对用户的操作进行单独的回应通知等。
       responses:
         '200':
           description: OK
@@ -2906,19 +2994,21 @@ paths:
                       nonce:
                         type: string
                         description: 原样返回的字符串
-                        example: xxxx
+                        example: example_nonce
   /message/update:
     post:
       tags:
         - 频道消息相关接口
       summary: 更新频道聊天消息
+      operationId: kookMessageUpdate
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               type: object
               required:
-                - target_id
+                - msg_id
                 - content
               properties:
                 msg_id:
@@ -2926,6 +3016,10 @@ paths:
                 content:
                   type: string
                   description: 消息内容
+                template_id:
+                  $ref: '#/components/schemas/template_id'
+                reply_msg_id:
+                  $ref: '#/components/schemas/reply_msg_id'
                 quote:
                   allOf:
                     - $ref: '#/components/schemas/_fields_id'
@@ -2945,14 +3039,15 @@ paths:
       tags:
         - 频道消息相关接口
       summary: 删除频道聊天消息
+      operationId: kookMessageDelete
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               type: object
               required:
-                - target_id
-                - content
+                - msg_id
               properties:
                 msg_id:
                   $ref: '#/components/schemas/_fields_id'
@@ -2977,6 +3072,7 @@ paths:
           schema:
             $ref: '#/components/schemas/_fields_id'
         - name: emoji
+          required: true
           in: query
           description: emoji的id, 可以为GuildEmoji或者Emoji, 注意：在get中，应该进行urlencode
           schema:
@@ -2986,30 +3082,26 @@ paths:
           description: OK
           content:
             application/json:
+              example:
+                code: 0
+                message: 操作成功
+                data:
+                  - id: example_user_id
+                    username: 示例用户
+                    identify_num: '0001'
+                    online: true
+                    bot: false
+                    reaction_time: 1612323994414
               schema:
-                type: object
-                allOf:
-                  - $ref: '#/components/schemas/BasicResponse'
-                  - type: object
-                    properties:
-                      data:
-                        type: array
-                        items:
-                          allOf:
-                            - $ref: '#/components/schemas/basic'
-                            - type: object
-                              properties:
-                                reaction_time:
-                                  type: integer
-                                  description: 用户点击reaction的毫秒时间戳
-                                  example: 1612323994414
+                $ref: '#/components/schemas/ReactionUserListResponse'
   /message/add-reaction:
     post:
       tags:
         - 频道消息相关接口
-      summary: 为消息添加回应
+      summary: 为频道消息添加回应
       operationId: addMessageReaction
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3033,8 +3125,10 @@ paths:
     post:
       tags:
         - 频道消息相关接口
-      summary: 为消息删除回应
+      summary: 为频道消息删除回应
+      operationId: kookMessageDeleteReaction
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3063,6 +3157,7 @@ paths:
       tags:
         - 私聊会话
       summary: 获取私信频道列表
+      operationId: kookUserChatList
       parameters:
         - $ref: '#/components/parameters/PageNumberParam'
         - $ref: '#/components/parameters/PageSizeParam'
@@ -3090,6 +3185,7 @@ paths:
       tags:
         - 私聊会话
       summary: 获取私信频道详情
+      operationId: kookUserChatView
       parameters:
         - name: chat_code
           in: query
@@ -3116,11 +3212,15 @@ paths:
       tags:
         - 私聊会话
       summary: 创建私信频道
+      operationId: kookUserChatCreate
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               type: object
+              required:
+                - target_id
               properties:
                 target_id:
                   allOf:
@@ -3145,13 +3245,17 @@ paths:
       tags:
         - 私聊会话
       summary: 删除私信频道
+      operationId: kookUserChatDelete
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               type: object
+              required:
+                - chat_code
               properties:
-                target_id:
+                chat_code:
                   allOf:
                     - $ref: '#/components/schemas/ChatCode'
                   description: 私信会话Code
@@ -3167,6 +3271,7 @@ paths:
       tags:
         - 私聊消息相关接口
       summary: 获取私信消息列表
+      operationId: kookDirectMessageList
       parameters:
         - name: chat_code
           in: query
@@ -3196,6 +3301,23 @@ paths:
           description: OK
           content:
             application/json:
+              example:
+                code: 0
+                message: 操作成功
+                data:
+                  items:
+                    - id: example_message_id
+                      type: 1
+                      content: 你好，KOOK
+                      author_id: example_user_id
+                      author:
+                        id: example_user_id
+                        username: 示例用户
+                      attachments: []
+                      create_at: 1700000000000
+                      updated_at: 0
+                      quote: null
+                      read_status: true
               schema:
                 allOf:
                   - $ref: '#/components/schemas/BasicResponse'
@@ -3213,14 +3335,26 @@ paths:
       tags:
         - 私聊消息相关接口
       summary: 发送私信聊天消息
+      operationId: kookDirectMessageCreate
       requestBody:
+        required: true
         content:
           application/json:
+            example:
+              target_id: example_user_id
+              content: Hello
             schema:
               allOf:
                 - $ref: '#/components/schemas/SendMessageRequest'
               type: object
+              anyOf:
+                - required:
+                    - target_id
+                - required:
+                    - chat_code
               properties:
+                chat_code:
+                  $ref: '#/components/schemas/ChatCode'
                 target_id:
                   allOf:
                     - $ref: '#/components/schemas/properties-id'
@@ -3240,7 +3374,7 @@ paths:
                       msg_id:
                         type: string
                         description: 服务端生成的消息 id
-                        example: 50974c-364c983fa6cb
+                        example: example_message_id
                       msg_timestamp:
                         type: integer
                         description: 消息发送时间(ms, 服务器时间戳)
@@ -3248,19 +3382,21 @@ paths:
                       nonce:
                         type: string
                         description: 原样返回的字符串
-                        example: xxxx
+                        example: example_nonce
   /direct-message/update:
     post:
       tags:
         - 私聊消息相关接口
       summary: 更新私信聊天消息
+      operationId: kookDirectMessageUpdate
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               type: object
               required:
-                - target_id
+                - msg_id
                 - content
               properties:
                 msg_id:
@@ -3268,6 +3404,10 @@ paths:
                 content:
                   type: string
                   description: 消息内容
+                template_id:
+                  $ref: '#/components/schemas/template_id'
+                reply_msg_id:
+                  $ref: '#/components/schemas/reply_msg_id'
                 quote:
                   allOf:
                     - $ref: '#/components/schemas/_fields_id'
@@ -3284,14 +3424,15 @@ paths:
       tags:
         - 私聊消息相关接口
       summary: 删除私信聊天消息
+      operationId: kookDirectMessageDelete
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               type: object
               required:
-                - target_id
-                - content
+                - msg_id
               properties:
                 msg_id:
                   $ref: '#/components/schemas/_fields_id'
@@ -3306,7 +3447,8 @@ paths:
     get:
       tags:
         - 私聊消息相关接口
-      summary: 获取消息某个回应的用户列表
+      summary: 获取私聊消息某个回应的用户列表
+      operationId: kookDirectMessageReactionList
       parameters:
         - name: msg_id
           in: query
@@ -3315,6 +3457,7 @@ paths:
           schema:
             $ref: '#/components/schemas/_fields_id'
         - name: emoji
+          required: true
           in: query
           description: emoji的id, 可以为GuildEmoji或者Emoji, 注意：在get中，应该进行urlencode
           schema:
@@ -3324,28 +3467,26 @@ paths:
           description: OK
           content:
             application/json:
+              example:
+                code: 0
+                message: 操作成功
+                data:
+                  - id: example_user_id
+                    username: 示例用户
+                    identify_num: '0001'
+                    online: true
+                    bot: false
+                    reaction_time: 1612323994414
               schema:
-                type: object
-                allOf:
-                  - $ref: '#/components/schemas/BasicResponse'
-                  - type: object
-                    properties:
-                      data:
-                        type: array
-                        items:
-                          allOf:
-                            - $ref: '#/components/schemas/basic'
-                            - type: object
-                              properties:
-                                reaction_time:
-                                  type: integer
-                                  description: 用户点击reaction的毫秒时间戳
+                $ref: '#/components/schemas/ReactionUserListResponse'
   /direct-message/add-reaction:
     post:
       tags:
         - 私聊消息相关接口
-      summary: 为消息添加回应
+      summary: 为私聊消息添加回应
+      operationId: kookDirectMessageAddReaction
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3369,8 +3510,10 @@ paths:
     post:
       tags:
         - 私聊消息相关接口
-      summary: 为消息删除回应
+      summary: 为私聊消息删除回应
+      operationId: kookDirectMessageDeleteReaction
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3406,6 +3549,7 @@ paths:
           description: 下发数据是否压缩，默认为`1`,代表压缩
           schema:
             type: integer
+            example: 1
       responses:
         '200':
           description: OK
@@ -3421,12 +3565,13 @@ paths:
                       url:
                         type: string
                         description: 网关的连接地址
-                        example: wss://xxxx
+                        example: wss://gateway.example.invalid/gateway
   /user/me:
     get:
       tags:
         - 用户相关接口
       summary: 获取当前用户信息
+      operationId: kookUserMe
       responses:
         '200':
           description: OK
@@ -3453,7 +3598,7 @@ paths:
                               mobile:
                                 type: string
                                 description: 用户手机号，带掩码
-                                example: 110****2333
+                                example: example_mobile
                               invited_count:
                                 type: integer
                                 description: 当前邀请注册的人数
@@ -3463,6 +3608,7 @@ paths:
       tags:
         - 用户相关接口
       summary: 获取目标用户信息
+      operationId: kookUserView
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - name: guild_id
@@ -3507,6 +3653,7 @@ paths:
       tags:
         - 用户相关接口
       summary: 机器人下线
+      operationId: kookUserOffline
       responses:
         '200':
           description: OK
@@ -3520,11 +3667,15 @@ paths:
       tags:
         - 附件相关接口
       summary: 上传多媒体文件
+      operationId: kookAssetCreate
       requestBody:
+        required: true
         content:
           multipart/form-data:
             schema:
               type: object
+              required:
+                - file
               properties:
                 file:
                   type: string
@@ -3546,13 +3697,13 @@ paths:
                           url:
                             type: string
                             description: 资源url
-                            example: >-
-                              https://img.kookapp.cn/attachments/2021-01/18/xxxxxxxxx.txt
+                            example: https://example.invalid/file.txt
   /guild-role/list:
     get:
       tags:
         - 服务器角色权限相关接口
       summary: 获取服务器角色列表
+      operationId: kookGuildRoleList
       parameters:
         - $ref: '#/components/parameters/GuildIdParam'
         - $ref: '#/components/parameters/PageNumberParam'
@@ -3582,7 +3733,9 @@ paths:
       tags:
         - 服务器角色权限相关接口
       summary: 创建服务器角色
+      operationId: kookGuildRoleCreate
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3612,7 +3765,9 @@ paths:
       tags:
         - 服务器角色权限相关接口
       summary: 更新服务器角色
+      operationId: kookGuildRoleUpdate
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3627,11 +3782,10 @@ paths:
                   type: integer
                   format: unsigned integer
                   description: 角色id
-                  example: 702
                 name:
                   type: string
                   description: 角色名称
-                  example: 管理员
+                  example: 示例角色
                 color:
                   type: integer
                   format: unsigned integer
@@ -3656,8 +3810,7 @@ paths:
                 permissions:
                   type: integer
                   format: unsigned integer
-                  description: >-
-                    权限,参见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
+                  description: 权限,参见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
                   example: 2048
       responses:
         '200':
@@ -3676,7 +3829,9 @@ paths:
       tags:
         - 服务器角色权限相关接口
       summary: 删除服务器角色
+      operationId: kookGuildRoleDelete
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3691,7 +3846,6 @@ paths:
                   type: integer
                   format: unsigned integer
                   description: 角色id
-                  example: 702
       responses:
         '200':
           description: OK
@@ -3707,6 +3861,7 @@ paths:
       summary: 赋予用户角色
       operationId: grantGuildRole
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3749,7 +3904,9 @@ paths:
       tags:
         - 服务器角色权限相关接口
       summary: 删除用户角色
+      operationId: kookGuildRoleRevoke
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3815,7 +3972,7 @@ paths:
                           social_info:
                             type: string
                             description: 机器人显示给用户的社交信息
-                            example: test
+                            example: 示例社交信息
                           last_read:
                             type: integer
                             description: 用户上次查看的时间戳
@@ -3829,7 +3986,7 @@ paths:
                                 id:
                                   type: string
                                   description: 形象图片的 id
-                                  example: '11'
+                                  example: example_image_id
                                 url:
                                   type: string
                                   description: 形象图片的地址
@@ -3841,6 +3998,7 @@ paths:
       summary: 更新用户亲密度
       operationId: updateIntimacy
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3859,11 +4017,11 @@ paths:
                 social_info:
                   type: string
                   description: 机器人与用户的社交信息，500 字以内
-                  example: test
+                  example: 示例社交信息
                 img_id:
                   type: string
                   description: 表情 ID
-                  example: '1'
+                  example: example_image_id
       responses:
         '200':
           description: OK
@@ -3887,6 +4045,25 @@ paths:
           description: OK
           content:
             application/json:
+              example:
+                code: 0
+                message: 操作成功
+                data:
+                  items:
+                    - name: 示例表情
+                      id: example_guild_id/example_emoji
+                      user_info:
+                        id: example_user_id
+                        username: 示例用户
+                        identify_num: '0001'
+                        online: true
+                        bot: false
+                  meta:
+                    page: 1
+                    page_total: 1
+                    page_size: 50
+                    total: 1
+                  sort: {}
               schema:
                 allOf:
                   - $ref: '#/components/schemas/BasicResponse'
@@ -3910,6 +4087,7 @@ paths:
       operationId: createGuildEmoji
       description: Header 中 Content-Type 必须为 multipart/form-data
       requestBody:
+        required: true
         content:
           multipart/form-data:
             schema:
@@ -3946,6 +4124,7 @@ paths:
       summary: 更新服务器表情
       operationId: updateGuildEmoji
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3975,6 +4154,7 @@ paths:
       operationId: deleteGuildEmoji
       summary: 删除服务器表情
       requestBody:
+        required: true
         content:
           multipart/form-data:
             schema:
@@ -4031,17 +4211,18 @@ paths:
                                   type: object
                                   properties:
                                     channel_id:
+                                      description: 服务器邀请未指定频道时可为空字符串。
                                       $ref: '#/components/schemas/basic-properties-id'
                                     guild_id:
                                       $ref: '#/components/schemas/id'
                                     url_code:
                                       type: string
                                       description: 邀请码
-                                      example: XXX
+                                      example: example_invite_code
                                     url:
                                       type: string
                                       description: 邀请链接
-                                      example: https://kook.top/XXX
+                                      example: https://example.invalid/invite/example_invite_code
                                     user:
                                       $ref: '#/components/schemas/basic'
   /invite/create:
@@ -4052,10 +4233,18 @@ paths:
       summary: 创建邀请链接
       description: 服务器id或者频道id必须填一个
       requestBody:
+        required: true
         content:
           application/json:
+            example:
+              guild_id: example_guild_id
             schema:
               type: object
+              anyOf:
+                - required:
+                    - guild_id
+                - required:
+                    - channel_id
               properties:
                 guild_id:
                   $ref: '#/components/schemas/id'
@@ -4063,24 +4252,20 @@ paths:
                   $ref: '#/components/schemas/basic-properties-id'
                 duration:
                   type: integer
-                  description: >-
-                    邀请链接有效时长（秒）（ 0 => 永不； 1800 => 0.5小时； 3600 => 1个小时； 21600 =>
-                    6个小时； 43200 => 12个小时； 86400 => 1天； 604800 => 7天）
+                  description: 邀请链接有效时长（秒）（ 0 => 永不； 1800 => 0.5小时； 3600 => 1个小时； 21600 => 6个小时； 43200 => 12个小时； 86400 => 1天； 604800 => 7天）
                   default: 604800
                   example: 604800
                   enum:
                     - 0
                     - 1800
                     - 3600
-                    - 32600
+                    - 21600
                     - 43200
                     - 86400
                     - 604800
                 setting_times:
                   type: integer
-                  description: >-
-                    设置的次数 （ -1 => 无限制； 1 => 1次使用； 5 => 5次使用； 10 => 10次使用 ；25 =>
-                    25次使用； 50 => 50次使用； 100 => 100次使用）
+                  description: 设置的次数 （ -1 => 无限制； 1 => 1次使用； 5 => 5次使用； 10 => 10次使用 ；25 => 25次使用； 50 => 50次使用； 100 => 100次使用）
                   default: -1
                   example: -1
                   enum:
@@ -4107,7 +4292,7 @@ paths:
                           url:
                             type: string
                             description: 邀请链接
-                            example: https://kook.top/xxxx
+                            example: https://example.invalid/invite/example_invite_code
   /invite/delete:
     post:
       tags:
@@ -4116,6 +4301,7 @@ paths:
       operationId: deleteInvite
       description: 服务器id或者频道id必须填一个
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -4125,7 +4311,7 @@ paths:
               properties:
                 url_code:
                   type: string
-                  example: XXX
+                  example: example_invite_code
                 guild_id:
                   $ref: '#/components/schemas/id'
                 channel_id:
@@ -4137,6 +4323,2328 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BasicResponse'
+  /blacklist/create:
+    post:
+      tags:
+        - 黑名单相关接口
+      summary: 加入黑名单
+      operationId: kookBlacklistCreate
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/blacklist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - guild_id
+                - target_id
+              properties:
+                guild_id:
+                  type: string
+                  description: 服务器 id
+                target_id:
+                  type: string
+                  description: 目标用户 id
+                remark:
+                  type: string
+                  description: 加入黑名单的原因
+                del_msg_days:
+                  type: integer
+                  description: 删除最近几天的消息，最大 7 天, 默认 0
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicResponse'
+  /blacklist/delete:
+    post:
+      tags:
+        - 黑名单相关接口
+      summary: 移除黑名单
+      operationId: kookBlacklistDelete
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/blacklist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - guild_id
+                - target_id
+              properties:
+                guild_id:
+                  type: string
+                  description: 服务器 id
+                target_id:
+                  type: string
+                  description: 目标用户 id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicResponse'
+  /blacklist/list:
+    get:
+      tags:
+        - 黑名单相关接口
+      summary: 获取黑名单列表
+      operationId: kookBlacklistList
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/blacklist
+      parameters:
+        - name: guild_id
+          in: query
+          description: 服务器 id
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/PageNumberParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                user_id:
+                                  type: string
+                                created_time:
+                                  type: integer
+                                  format: int64
+                                remark:
+                                  type: string
+                                user:
+                                  type: object
+                          meta:
+                            type: object
+                            properties:
+                              page:
+                                type: integer
+                              page_total:
+                                type: integer
+                              page_size:
+                                type: integer
+                              total:
+                                type: integer
+                          sort:
+                            type: object
+  /channel-role/sync:
+    post:
+      tags:
+        - 服务器频道相关接口
+      summary: 同步频道角色权限
+      operationId: kookChannelRoleSync
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/channel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - channel_id
+              properties:
+                channel_id:
+                  type: string
+                  description: 频道 ID
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          permission_overwrites:
+                            type: array
+                            items:
+                              type: object
+                          permission_users:
+                            type: array
+                            items: {}
+  /channel-user/get-joined-channel:
+    get:
+      tags:
+        - 服务器频道相关接口
+      summary: 根据用户 id 和服务器 id 获取用户所在语音频道
+      operationId: kookChannelUserGetJoinedChannel
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/channel-user
+      parameters:
+        - $ref: '#/components/parameters/PageNumberParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - name: guild_id
+          in: query
+          description: 服务器 id
+          required: true
+          schema:
+            type: string
+        - name: user_id
+          in: query
+          description: 用户 id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                guild_id:
+                                  type: string
+                                master_id:
+                                  type: string
+                                parent_id:
+                                  type: string
+                                user_id:
+                                  type: string
+                                name:
+                                  type: string
+                                topic:
+                                  type: string
+                                type:
+                                  type: integer
+                                level:
+                                  type: integer
+                                slow_mode:
+                                  type: integer
+                                last_msg_content:
+                                  type: string
+                                last_msg_id:
+                                  type: string
+                                has_password:
+                                  type: boolean
+                          meta:
+                            type: object
+                            properties:
+                              page:
+                                type: integer
+                              page_total:
+                                type: integer
+                              page_size:
+                                type: integer
+                              total:
+                                type: integer
+                          sort:
+                            type: object
+  /channel/kickout:
+    post:
+      tags:
+        - 服务器频道相关接口
+      summary: 踢出语音频道中的用户
+      operationId: kookChannelKickout
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/channel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - channel_id
+                - user_id
+              properties:
+                channel_id:
+                  type: string
+                  description: 目标频道 id, 需要是语音频道
+                user_id:
+                  type: string
+                  description: 用户 id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicResponse'
+  /channel/update:
+    post:
+      tags:
+        - 服务器频道相关接口
+      summary: 编辑频道
+      operationId: kookChannelUpdate
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/channel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - channel_id
+              properties:
+                channel_id:
+                  type: string
+                  description: 服务器中频道的 ID
+                name:
+                  type: string
+                  description: 频道名称
+                level:
+                  type: integer
+                  description: 频道排序
+                parent_id:
+                  type: string
+                  description: 分组频道 ID，设置为 0 为移出分组
+                topic:
+                  type: string
+                  description: 频道简介，文字频道有效
+                slow_mode:
+                  type: integer
+                  description: 慢速模式，单位 ms。目前只支持这些值：0, 5000, 10000, 15000, 30000, 60000, 120000, 300000, 600000, 900000, 1800000, 3600000, 7200000, 21600000，文字频道有效
+                limit_amount:
+                  type: integer
+                  description: 此频道最大能容纳的用户数量，最大值 99，语音频道有效
+                voice_quality:
+                  type: string
+                  description: 声音质量， 1 流畅， 2 正常， 3 高质量，语音频道有效
+                password:
+                  type: string
+                  description: 密码，语音频道有效
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                          name:
+                            type: string
+                          user_id:
+                            type: string
+                          guild_id:
+                            type: string
+                          guild_type:
+                            type: integer
+                          voice_quality:
+                            type: string
+                          limit_amount:
+                            type: integer
+                          is_category:
+                            type: integer
+                          is_readonly:
+                            type: boolean
+                          parent_id:
+                            type: string
+                          is_private:
+                            type: boolean
+                          server_type:
+                            type: integer
+                          server_url:
+                            type: string
+                          type:
+                            type: integer
+  /guild-boost/history:
+    get:
+      tags:
+        - 助力记录相关接口
+      summary: 服务器助力历史
+      operationId: kookGuildBoostHistory
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/guild
+      parameters:
+        - name: guild_id
+          in: query
+          description: 服务器 id
+          required: true
+          schema:
+            type: string
+        - name: start_time
+          in: query
+          description: unix 时间戳，时间范围的开始时间
+          required: false
+          schema:
+            type: integer
+        - name: end_time
+          in: query
+          description: unix 时间戳，时间范围的结束时间
+          required: false
+          schema:
+            type: integer
+        - $ref: '#/components/parameters/PageNumberParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                user_id:
+                                  type: string
+                                guild_id:
+                                  type: string
+                                start_time:
+                                  type: integer
+                                  format: int64
+                                end_time:
+                                  type: integer
+                                  format: int64
+                                user:
+                                  type: object
+                          meta:
+                            type: object
+                            properties:
+                              page:
+                                type: integer
+                              page_total:
+                                type: integer
+                              page_size:
+                                type: integer
+                              total:
+                                type: integer
+                          sort:
+                            type: object
+  /invite/invitees:
+    get:
+      tags:
+        - 邀请相关接口
+      summary: 邀请用户列表
+      operationId: kookInviteInvitees
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/invite
+      description: '`id` 与 `invite_url` 至少传一个。`id` 对应邀请列表返回的 `url_code`。仅传 `guild_id` 无法查询。'
+      parameters:
+        - name: id
+          in: query
+          description: 邀请码，对应邀请列表中的 url_code
+          required: false
+          schema:
+            type: string
+        - name: invite_url
+          in: query
+          description: 完整邀请链接
+          required: false
+          schema:
+            type: string
+        - name: guild_id
+          in: query
+          description: 服务器 id
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: 0：未退出，254：已退出，-1：全部，不传默认为-1
+          required: false
+          schema:
+            type: integer
+            enum:
+              - -1
+              - 0
+              - 254
+            default: -1
+        - name: start_time
+          in: query
+          description: 加入的开始时间，如：2026-06-01 12:00:00
+          required: false
+          schema:
+            type: string
+        - name: end_time
+          in: query
+          description: 加入的结束时间，如：2026-06-02 12:00:00
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          description: 分页页码
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+            example: 1
+        - name: page_size
+          in: query
+          description: 分页每页数量
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 50
+            example: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                status:
+                                  type: integer
+                                  description: 0 未退出，254 已退出
+                                joined_time:
+                                  type: integer
+                                  format: int64
+                                  description: 加入时间戳（毫秒）
+                                active_time:
+                                  type: integer
+                                  format: int64
+                                  description: 活跃时间戳（毫秒）
+                                show_name:
+                                  type: string
+                                  description: 脱敏显示名称
+                          meta:
+                            type: object
+                            properties:
+                              page:
+                                type: integer
+                              page_total:
+                                type: integer
+                              page_size:
+                                type: integer
+                              total:
+                                type: integer
+                          sort:
+                            type: object
+                          count:
+                            type: integer
+                            description: 邀请人数
+                          keep_count:
+                            type: integer
+                            description: 未退出人数
+                          loss_count:
+                            type: integer
+                            description: 已退出人数
+  /category/list:
+    get:
+      tags:
+        - 帖子分区相关接口
+      summary: 获取帖子分区列表
+      operationId: kookCategoryList
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/thread
+      parameters:
+        - name: channel_id
+          in: query
+          description: 帖子频道 id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          list:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                name:
+                                  type: string
+  /thread/create:
+    post:
+      tags:
+        - 帖子相关接口
+      summary: 创建帖子
+      operationId: kookThreadCreate
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/thread
+      description: 在帖子频道中创建帖子，content 为序列化后的卡片数组。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - channel_id
+                - guild_id
+                - title
+                - content
+              properties:
+                channel_id:
+                  type: string
+                  description: 频道 id
+                guild_id:
+                  type: string
+                  description: 服务器 id
+                category_id:
+                  type: string
+                  description: 帖子分区 id（若无默认为综合分区）
+                title:
+                  type: string
+                  description: 标题
+                cover:
+                  type: string
+                  description: 封面url
+                content:
+                  type: string
+                  example: '[{"type":"card","theme":"invisible","modules":[{"type":"section","text":{"type":"kmarkdown","content":"KOOK API test"}}]}]'
+                  description: 序列化后的卡片数组字符串
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                          status:
+                            type: integer
+                          title:
+                            type: string
+                          cover:
+                            type: string
+                          post_id:
+                            type: string
+                          medias:
+                            type: array
+                            items: {}
+                          preview_content:
+                            type: string
+                          user:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                              identify_num:
+                                type: string
+                              username:
+                                type: string
+                              is_vip:
+                                type: boolean
+                              nickname:
+                                type: string
+                              roles:
+                                type: array
+                                items:
+                                  type: integer
+                              name_color_role:
+                                type: integer
+                          category: {}
+                          tags:
+                            type: array
+                            items: {}
+                          content:
+                            type: string
+                          mention:
+                            type: array
+                            items: {}
+                          mention_all:
+                            type: boolean
+  /thread/delete:
+    post:
+      tags:
+        - 帖子相关接口
+      summary: 删除帖子、评论或回复
+      operationId: kookThreadDelete
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/thread
+      description: 通过 thread_id 删除帖子，或通过 post_id 删除评论或回复。同时传入时优先使用 post_id。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              channel_id: example_channel_id
+              post_id: example_post_id
+            schema:
+              type: object
+              required:
+                - channel_id
+              properties:
+                channel_id:
+                  type: string
+                  description: 频道 id
+                thread_id:
+                  type: string
+                  description: 帖子id，删除整个贴子时必传，如果同时有post_id只会删除对应post
+                post_id:
+                  type: string
+                  description: 评论or回复的id，删除评论/回复时必传
+              anyOf:
+                - required:
+                    - thread_id
+                - required:
+                    - post_id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicResponse'
+  /thread/list:
+    get:
+      tags:
+        - 帖子相关接口
+      summary: 帖子列表
+      operationId: kookThreadList
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/thread
+      description: 使用 category_id 筛选分区。向后翻页时，传入上一页最后一条帖子的对应排序时间。
+      parameters:
+        - name: channel_id
+          in: query
+          description: 频道 id
+          required: true
+          schema:
+            type: string
+        - name: category_id
+          in: query
+          description: 帖子分区 id（若无默认为综合分区）
+          required: false
+          schema:
+            type: string
+        - name: sort
+          in: query
+          description: 排序规则，1最新回复 2最新创建，默认按频道设置来
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: page_size
+          in: query
+          description: 分页，默认30
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            example: 30
+        - name: time
+          in: query
+          description: 翻页时，从什么时间开始找(传最后一个帖子的对应时间，sort=1时取latest_active_time，sort=2时取create_time)
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                status:
+                                  type: integer
+                                title:
+                                  type: string
+                                cover:
+                                  type: string
+                                post_id:
+                                  type: string
+                                medias:
+                                  type: array
+                                  items: {}
+                                preview_content:
+                                  type: string
+                                user:
+                                  type: object
+                                category: {}
+                                tags:
+                                  type: array
+                                  items: {}
+                                latest_active_time:
+                                  type: integer
+                                  format: int64
+                                create_time:
+                                  type: integer
+                                  format: int64
+                                is_updated:
+                                  type: boolean
+  /thread/post:
+    get:
+      tags:
+        - 帖子相关接口
+      summary: 获取帖子回复列表
+      operationId: kookThreadPost
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/thread
+      description: order 取 asc 或 desc，查看楼中楼时另传 post_id。
+      parameters:
+        - name: channel_id
+          in: query
+          description: 频道id
+          required: true
+          schema:
+            type: string
+        - name: post_id
+          in: query
+          description: 某一楼评论的post_id，查看楼中楼需要
+          required: false
+          schema:
+            type: string
+        - name: thread_id
+          in: query
+          description: 帖子id
+          required: true
+          schema:
+            type: string
+        - name: time
+          in: query
+          description: 回复的create_time用于分页
+          required: false
+          schema:
+            type: string
+        - name: page_size
+          in: query
+          description: 一页几个
+          required: false
+          schema:
+            type: string
+            example: '20'
+        - name: order
+          in: query
+          description: '''asc''升序 ''desc''降序'
+          required: true
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+        - name: page
+          in: query
+          description: 页码
+          required: true
+          schema:
+            type: string
+            example: '1'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          meta:
+                            type: object
+                            properties:
+                              total:
+                                type: integer
+                              page:
+                                type: integer
+                              page_size:
+                                type: integer
+                              page_total:
+                                type: integer
+                          items:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                reply_id:
+                                  type: string
+                                thread_id:
+                                  type: string
+                                is_updated:
+                                  type: boolean
+                                mention:
+                                  type: array
+                                  items: {}
+                                mention_all:
+                                  type: boolean
+                                mention_here:
+                                  type: boolean
+                                content:
+                                  type: string
+                                mention_part:
+                                  type: array
+                                  items: {}
+                                mention_role_part:
+                                  type: array
+                                  items: {}
+                                channel_part:
+                                  type: array
+                                  items: {}
+                                item_part:
+                                  type: array
+                                  items: {}
+                                belong_to_post_id:
+                                  type: string
+                                create_time:
+                                  type: integer
+                                  format: int64
+                                user:
+                                  type: object
+  /thread/reply:
+    post:
+      tags:
+        - 帖子相关接口
+      summary: 评论或回复帖子
+      operationId: kookThreadReply
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/thread
+      description: content 使用序列化后的卡片数组。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - channel_id
+                - thread_id
+                - content
+              properties:
+                channel_id:
+                  type: string
+                  description: 频道 id
+                thread_id:
+                  type: string
+                  description: 帖子 id
+                reply_id:
+                  type: string
+                  description: 回复的post_id，如果是评论主楼则不传，回复其它楼和楼中楼则必传
+                content:
+                  type: string
+                  example: '[{"type":"card","theme":"invisible","modules":[{"type":"section","text":{"type":"kmarkdown","content":"KOOK API test"}}]}]'
+                  description: 序列化后的卡片数组字符串
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                          reply_id:
+                            type: string
+                          thread_id:
+                            type: string
+                          is_updated:
+                            type: boolean
+                          mention:
+                            type: array
+                            items: {}
+                          mention_all:
+                            type: boolean
+                          mention_here:
+                            type: boolean
+                          content:
+                            type: string
+                          mention_part:
+                            type: array
+                            items: {}
+                          mention_role_part:
+                            type: array
+                            items: {}
+                          channel_part:
+                            type: array
+                            items: {}
+                          item_part:
+                            type: array
+                            items: {}
+  /thread/view:
+    get:
+      tags:
+        - 帖子相关接口
+      summary: 帖子详情
+      operationId: kookThreadView
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/thread
+      parameters:
+        - name: channel_id
+          in: query
+          description: 频道 id
+          required: true
+          schema:
+            type: string
+        - name: thread_id
+          in: query
+          description: 帖子 id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                          status:
+                            type: integer
+                          title:
+                            type: string
+                          cover:
+                            type: string
+                          post_id:
+                            type: string
+                          medias:
+                            type: array
+                            items: {}
+                          preview_content:
+                            type: string
+                          user:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                              identify_num:
+                                type: string
+                              username:
+                                type: string
+                              is_vip:
+                                type: boolean
+                              nickname:
+                                type: string
+                              roles:
+                                type: array
+                                items:
+                                  type: integer
+                              name_color_role:
+                                type: integer
+                          category: {}
+                          tags:
+                            type: array
+                            items: {}
+                          content:
+                            type: string
+                          mention:
+                            type: array
+                            items: {}
+                          mention_all:
+                            type: boolean
+                          latest_active_time:
+                            type: integer
+                            format: int64
+                          create_time:
+                            type: integer
+                            format: int64
+  /direct-message/view:
+    get:
+      tags:
+        - 私聊消息相关接口
+      summary: 获取私信聊天消息详情
+      operationId: kookDirectMessageView
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/direct-message
+      description: 详情可能仅含 author_id。updated_at 是毫秒时间戳，未编辑时为 0。
+      parameters:
+        - name: chat_code
+          in: query
+          description: 私信会话 Code。
+          required: true
+          schema:
+            type: string
+        - name: msg_id
+          in: query
+          description: 私聊消息 id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          id:
+                            type: string
+                          type:
+                            type: integer
+                          content:
+                            type: string
+                          message_tag:
+                            type: string
+                          embeds:
+                            type: array
+                            items: {}
+                          attachments:
+                            type: array
+                            items: {}
+                          create_at:
+                            type: integer
+                            format: int64
+                            description: 消息创建时间戳（毫秒）
+                          updated_at:
+                            type: integer
+                            format: int64
+                            description: 最后编辑时间戳（毫秒），未编辑时为 0
+                          reactions:
+                            type: array
+                            items: {}
+                          author_id:
+                            type: string
+                          quote:
+                            anyOf:
+                              - $ref: '#/components/schemas/quote'
+                              - type: string
+                                maxLength: 0
+                              - type: 'null'
+                          image_name:
+                            type: string
+                          mention_info:
+                            type: object
+                            properties:
+                              mention_part:
+                                type: array
+                                items: {}
+                              channel_part:
+                                type: array
+                                items: {}
+                              item_part:
+                                type: array
+                                items: {}
+                          from_type:
+                            type: integer
+  /message/pin:
+    post:
+      tags:
+        - 频道消息相关接口
+      summary: 置顶频道消息
+      operationId: kookMessagePin
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - msg_id
+                - target_id
+              properties:
+                msg_id:
+                  type: string
+                  description: 消息 id
+                target_id:
+                  type: string
+                  description: 频道 id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicResponse'
+  /message/send-pipemsg:
+    post:
+      tags:
+        - 频道消息相关接口
+      summary: 发送管道消息
+      operationId: kookMessageSendPipemsg
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/message
+      description: 使用独立的管道令牌。无模板时传入 content，使用模板时将模板输入作为请求体。
+      parameters:
+        - name: type
+          in: query
+          description: 消息发送的类型。如果不填，如果有模板以模板为准，无模板则为kmd
+          required: false
+          schema:
+            type: integer
+            example: 9
+        - name: target_id
+          in: query
+          description: 频道id。如果不填，则以消息管道的设置为准，如果填了，只允许填与消息管道所填频道相同服务器的文字频道
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                  description: 未使用模板时的消息内容
+      security:
+        - PipeToken: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          msg_id:
+                            type: string
+                          msg_timestamp:
+                            type: integer
+                            format: int64
+                          nonce:
+                            type: string
+                          not_permissions_mention:
+                            type: array
+                            items: {}
+  /message/unpin:
+    post:
+      tags:
+        - 频道消息相关接口
+      summary: 取消置顶频道消息
+      operationId: kookMessageUnpin
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - msg_id
+                - target_id
+              properties:
+                msg_id:
+                  type: string
+                  description: 消息 id
+                target_id:
+                  type: string
+                  description: 频道 id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicResponse'
+  /template/create:
+    post:
+      tags:
+        - 消息模板相关接口
+      summary: 创建模板
+      operationId: kookTemplateCreate
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - content
+              properties:
+                title:
+                  type: string
+                  description: 模板标题
+                content:
+                  type: string
+                  description: 模板内容
+                test_data:
+                  type: string
+                  description: 测试数据的 JSON 字符串
+                msgtype:
+                  type: integer
+                  description: 消息类型
+                type:
+                  type: integer
+                  description: 模板类型
+                test_channel:
+                  type: string
+                  description: 测试频道 ID
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          model:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                              content:
+                                type: string
+                              type:
+                                type: integer
+                              status:
+                                type: integer
+                              test_data:
+                                type: string
+                              test_channel:
+                                type: string
+                              title:
+                                type: string
+                              msgtype:
+                                type: integer
+  /template/delete:
+    post:
+      tags:
+        - 消息模板相关接口
+      summary: 删除模板
+      operationId: kookTemplateDelete
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+              properties:
+                id:
+                  type: string
+                  description: 模板 ID
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: integer
+                  message:
+                    type: string
+  /template/list:
+    get:
+      tags:
+        - 消息模板相关接口
+      summary: 获取模板列表
+      operationId: kookTemplateList
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/template
+      parameters:
+        - $ref: '#/components/parameters/PageNumberParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                title:
+                                  type: string
+                                type:
+                                  type: integer
+                                status:
+                                  type: integer
+                                test_channel:
+                                  type: string
+                                msgtype:
+                                  type: integer
+                                content:
+                                  type: string
+                                test_data:
+                                  type: string
+                          meta:
+                            type: object
+                            properties:
+                              currentPage:
+                                type: integer
+                              pageCount:
+                                type: integer
+                              perPage:
+                                type: integer
+                              totalCount:
+                                type: integer
+                          sort:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                                format: int64
+  /template/update:
+    post:
+      tags:
+        - 消息模板相关接口
+      summary: 更新模板
+      operationId: kookTemplateUpdate
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+              properties:
+                id:
+                  type: string
+                  description: 模板 ID
+                title:
+                  type: string
+                  description: 模板标题
+                content:
+                  type: string
+                  description: 模板内容
+                test_data:
+                  type: string
+                  description: 测试数据的 JSON 字符串
+                msgtype:
+                  type: integer
+                  description: 消息类型
+                type:
+                  type: integer
+                  description: 模板类型
+                test_channel:
+                  type: string
+                  description: 测试频道 ID
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          model:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                              content:
+                                type: string
+                              type:
+                                type: integer
+                              status:
+                                type: integer
+                              test_data:
+                                type: string
+                              test_channel:
+                                type: string
+                              title:
+                                type: string
+                              msgtype:
+                                type: integer
+  /friend:
+    get:
+      tags:
+        - 好友相关接口
+      summary: 好友列表
+      operationId: kookFriend
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/friend
+      parameters:
+        - name: type
+          in: query
+          description: friend 仅返回好友 request 仅返回申请列表 block 仅返回屏蔽列表
+          required: false
+          schema:
+            type: string
+            example: friend
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          request:
+                            type: array
+                            items: {}
+                          all_request:
+                            type: array
+                            items: {}
+                          friend:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                  format: int64
+                                type:
+                                  type: string
+                          blocked:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                  format: int64
+                                type:
+                                  type: string
+                          relation:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                  format: int64
+                                type:
+                                  type: string
+  /friend/block:
+    post:
+      tags:
+        - 好友相关接口
+      summary: 屏蔽用户
+      operationId: kookFriendBlock
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/friend
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - user_id
+              properties:
+                user_id:
+                  type: string
+                  description: 用户 ID
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicResponse'
+  /friend/delete:
+    post:
+      tags:
+        - 好友相关接口
+      summary: 删除好友
+      operationId: kookFriendDelete
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/friend
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - user_id
+              properties:
+                user_id:
+                  type: string
+                  description: 用户 id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicResponse'
+  /friend/handle-request:
+    post:
+      tags:
+        - 好友相关接口
+      summary: 处理好友申请
+      operationId: kookFriendHandleRequest
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/friend
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+                - accept
+              properties:
+                id:
+                  type: integer
+                  description: 好友申请的id
+                accept:
+                  type: boolean
+                  description: true 接受，false 拒绝
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: integer
+                  message:
+                    type: string
+                  data:
+                    type: boolean
+  /friend/request:
+    post:
+      tags:
+        - 好友相关接口
+      summary: 好友申请
+      operationId: kookFriendRequest
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/friend
+      description: 从服务器添加好友时，from 传 2，并指定 guild_id。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - user_code
+                - from
+              properties:
+                user_code:
+                  type: string
+                  description: 用户名#编号
+                from:
+                  type: integer
+                  enum:
+                    - 0
+                    - 2
+                  description: 添加方式 0 搜索 2 服务器
+                guild_id:
+                  type: string
+                  description: 当添加方式为服务器时该项必填
+              if:
+                properties:
+                  from:
+                    const: 2
+              then:
+                required:
+                  - guild_id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: integer
+                  message:
+                    type: string
+        '500':
+          description: 申请状态未知，请先核对接收方的申请列表。
+  /friend/unblock:
+    post:
+      tags:
+        - 好友相关接口
+      summary: 取消屏蔽用户
+      operationId: kookFriendUnblock
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/friend
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - user_id
+              properties:
+                user_id:
+                  type: string
+                  description: 用户 ID
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicResponse'
+  /game:
+    get:
+      tags:
+        - 游戏与动态相关接口
+      summary: 游戏列表
+      operationId: kookGame
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/game
+      parameters:
+        - name: type
+          in: query
+          description: 类型：0全部 1用户创建 2系统创建
+          required: false
+          schema:
+            type: string
+            example: '0'
+        - $ref: '#/components/parameters/PageNumberParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                  format: int64
+                                name:
+                                  type: string
+                                type:
+                                  type: integer
+                                icon:
+                                  type: string
+                                process_name:
+                                  type: array
+                                  items:
+                                    type: string
+                                product_name:
+                                  type: array
+                                  items: {}
+                          meta:
+                            type: object
+                            properties:
+                              page:
+                                type: integer
+                              page_total:
+                                type: integer
+                              page_size:
+                                type: integer
+                              total:
+                                type: integer
+                          sort:
+                            type: object
+  /game/activity:
+    post:
+      tags:
+        - 游戏与动态相关接口
+      summary: 开始游戏或音乐动态
+      operationId: kookGameActivity
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/game
+      description: 设置音乐状态时，data_type 传 2，并指定 singer 和 music_name。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+                - data_type
+              properties:
+                id:
+                  type: integer
+                  description: 游戏 id
+                data_type:
+                  type: integer
+                  description: 请求数据类型 1游戏 2音乐
+                software:
+                  type: string
+                  description: 软件名，枚举值：['cloudmusic'、'qqmusic'、'kugou']，默认为'cloudmusic'
+                singer:
+                  type: string
+                  description: 歌手名，data_type=2 时必传
+                music_name:
+                  type: string
+                  description: 歌曲名，data_type=2 时必传
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicResponse'
+  /game/create:
+    post:
+      tags:
+        - 游戏与动态相关接口
+      summary: 添加游戏
+      operationId: kookGameCreate
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/game
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  description: 名称
+                icon:
+                  type: string
+                  description: 图标
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                            format: int64
+                          name:
+                            type: string
+                          type:
+                            type: integer
+                          icon:
+                            type: string
+                          process_name:
+                            type: array
+                            items: {}
+                          product_name:
+                            type: array
+                            items: {}
+  /game/delete:
+    post:
+      tags:
+        - 游戏与动态相关接口
+      summary: 删除游戏
+      operationId: kookGameDelete
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/game
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+              properties:
+                id:
+                  type: integer
+                  description: 主键 id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicResponse'
+  /game/delete-activity:
+    post:
+      tags:
+        - 游戏与动态相关接口
+      summary: 结束游戏或音乐动态
+      operationId: kookGameDeleteActivity
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/game
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - data_type
+              properties:
+                data_type:
+                  type: integer
+                  description: 1 游戏，2 音乐
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicResponse'
+  /game/update:
+    post:
+      tags:
+        - 游戏与动态相关接口
+      summary: 更新游戏
+      operationId: kookGameUpdate
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/game
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+              properties:
+                id:
+                  type: integer
+                  description: 名称
+                name:
+                  type: string
+                  description: 名称
+                icon:
+                  type: string
+                  description: 图标
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                            format: int64
+                          name:
+                            type: string
+                          type:
+                            type: integer
+                          icon:
+                            type: string
+                          process_name:
+                            type: array
+                            items: {}
+                          product_name:
+                            type: array
+                            items: {}
+  /user/get-online-status:
+    get:
+      tags:
+        - 用户相关接口
+      summary: 获取在线状态
+      operationId: kookUserGetOnlineStatus
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/user
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          online:
+                            type: boolean
+                          online_os:
+                            type: array
+                            items: {}
+  /user/online:
+    post:
+      tags:
+        - 用户相关接口
+      summary: 上线机器人
+      operationId: kookUserOnline
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/user
+      description: 仅适用于 Webhook 接入方式。
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: integer
+                  message:
+                    type: string
+  /badge/guild:
+    get:
+      tags:
+        - 服务器徽章相关接口
+      summary: 获取服务器徽章
+      operationId: kookBadgeGuild
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/badge
+      description: 无需机器人令牌。服务器可能通过 HTTP 302 重定向到徽章图片。
+      parameters:
+        - name: guild_id
+          in: query
+          description: 服务器 id
+          required: true
+          schema:
+            type: string
+        - name: style
+          in: query
+          description: 样式类型，默认为 0
+          required: false
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+      security: []
+      responses:
+        '200':
+          description: SVG 徽章
+          content:
+            image/svg+xml:
+              schema:
+                type: string
+        '302':
+          description: 跳转到徽章图片地址
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+  /voice/join:
+    post:
+      tags:
+        - 语音连接相关接口
+      summary: 加入语音频道
+      operationId: kookVoiceJoin
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/voice
+      description: 返回建立媒体连接所需的协商参数。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - channel_id
+              properties:
+                channel_id:
+                  type: string
+                  description: 需要加入的语音频道 id
+                audio_ssrc:
+                  type: integer
+                  description: 默认为1111. 传输的语音数据的ssrc, 不熟悉慎改。参见 RFC 3550
+                audio_pt:
+                  type: integer
+                  description: 默认为111, 传输的语音数据的payload_type,不熟悉慎改。参见 RFC 3551
+                rtcp_mux:
+                  type: boolean
+                  description: 默认为true.将rtcp与rtp使用同一个端口进行传输，参见 RFC 5761
+                password:
+                  type: string
+                  description: 有些房间需要密码才能进入，可以传入密码
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          ip:
+                            type: string
+                          port:
+                            type: integer
+                          rtcp_port:
+                            type: integer
+                          audio_ssrc:
+                            type: integer
+                          audio_pt:
+                            type: integer
+                          bitrate:
+                            type: integer
+                          rtcp_mux:
+                            type: boolean
+  /voice/keep-alive:
+    post:
+      tags:
+        - 语音连接相关接口
+      summary: 保持语音连接活跃
+      operationId: kookVoiceKeepAlive
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/voice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - channel_id
+              properties:
+                channel_id:
+                  type: string
+                  description: 需要保持活跃语音频道 id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: integer
+                  message:
+                    type: string
+  /voice/leave:
+    post:
+      tags:
+        - 语音连接相关接口
+      summary: 离开语音频道
+      operationId: kookVoiceLeave
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/voice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - channel_id
+              properties:
+                channel_id:
+                  type: string
+                  description: 需要离开的语音频道 id
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - code
+                  - message
+                properties:
+                  code:
+                    type: integer
+                  message:
+                    type: string
+  /voice/list:
+    get:
+      tags:
+        - 语音连接相关接口
+      summary: 获取机器人已加入的语音频道
+      operationId: kookVoiceList
+      externalDocs:
+        url: https://developer.kookapp.cn/doc/http/voice
+      parameters:
+        - $ref: '#/components/parameters/PageNumberParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BasicResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: string
+                                guild_id:
+                                  type: string
+                                parent_id:
+                                  type: string
+                                name:
+                                  type: string
+                          meta:
+                            type: object
+                            properties:
+                              page:
+                                type: integer
+                              page_total:
+                                type: integer
+                              page_size:
+                                type: integer
+                              total:
+                                type: integer
+                          sort:
+                            type: object
 webhooks:
   textMessage:
     post:
@@ -4421,12 +6929,16 @@ components:
       description: 目标页数
       schema:
         type: integer
+        minimum: 1
+        example: 1
     PageSizeParam:
       name: page_size
       in: query
       description: 每页数据数量
       schema:
         type: integer
+        minimum: 1
+        example: 20
     GuildIdParam:
       name: guild_id
       in: query
@@ -4452,9 +6964,12 @@ components:
     GuildChannelTypeParam:
       name: type
       in: query
-      description: 频道类型, `1`为文字，`2`为语音, 默认为`1`
+      description: 按频道类型筛选。`1` 为文字，`2` 为语音。不传时返回所有类型的频道和分组。
       schema:
-        $ref: '#/components/schemas/properties-type'
+        type: integer
+        enum:
+          - 1
+          - 2
     MessageListFlagParam:
       name: flag
       in: query
@@ -4483,7 +6998,7 @@ components:
     id:
       type: string
       description: 服务器id
-      example: '91686000000'
+      example: example_guild_id
     mention:
       type: array
       description: '`@特定用户` 的用户ID数组'
@@ -4507,15 +7022,15 @@ components:
         id:
           type: string
           description: 用户id
-          example: '2418200000'
+          example: example_user_id
         username:
           type: string
           description: 用户的名称
-          example: tz-un
+          example: 示例用户
         identify_num:
           type: string
           description: 用户名的认证数字，用户名正常为：user_name#identify_num
-          example: '5618'
+          example: '0001'
         online:
           type: boolean
           description: 当前是否在线
@@ -4534,11 +7049,11 @@ components:
         avatar:
           type: string
           description: 用户的头像的url地址
-          example: https://img.kookapp.cn/avatars/2020-02/xxxx.jpg/icon
+          example: https://example.invalid/avatar.jpg
         vip_avatar:
           type: string
           description: vip用户的头像的url地址，可能为gif动图
-          example: https://img.kookapp.cn/avatars/2020-02/xxxx.jpg/icon
+          example: https://example.invalid/avatar.jpg
         mobile_verified:
           type: boolean
           description: 手机号是否已验证
@@ -4548,21 +7063,20 @@ components:
       properties:
         id:
           type: string
-          example: 28444
+          example: example_user_id
         username:
           type: string
-          example: example
+          example: 示例用户
         full_name:
           type: string
-          example: example#1111
+          example: 示例用户#0001
         avatar:
           type: string
-          example: '***.jpg'
+          example: https://example.invalid/avatar.jpg
     role_id:
       type: integer
       format: unsigned integer
       description: 角色id
-      example: 702
     mention_info:
       type: object
       properties:
@@ -4597,7 +7111,7 @@ components:
         channel_name:
           type: string
           description: 频道名
-          example: 一个频道
+          example: 示例频道
         mention:
           $ref: '#/components/schemas/mention'
         mention_all:
@@ -4623,7 +7137,7 @@ components:
         channel_name:
           type: string
           description: 频道名
-          example: 一个频道
+          example: 示例频道
         mention:
           $ref: '#/components/schemas/mention'
         mention_all:
@@ -4643,9 +7157,7 @@ components:
       properties:
         s:
           type: integer
-          description: >-
-            websocket信令，详见[KOOK
-            websocket说明](https://developer.kookapp.cn/doc/websocket)
+          description: websocket信令，详见[KOOK websocket说明](https://developer.kookapp.cn/doc/websocket)
           example: 0
         d:
           type: object
@@ -4662,9 +7174,7 @@ components:
           properties:
             channel_type:
               type: string
-              description: >-
-                消息频道类型, 群体消息为`GROUP`，个人消息为`PERSON`。例如，向频道内发送的消息为`GROUP`,
-                按钮返回事件为`PERSON`
+              description: 消息频道类型, 群体消息为`GROUP`，个人消息为`PERSON`。例如，向频道内发送的消息为`GROUP`, 按钮返回事件为`PERSON`
               example: GROUP
               enum:
                 - GROUP
@@ -4674,18 +7184,18 @@ components:
             target_id:
               type: string
               description: 发送目的 id，如果为是 GROUP 消息，则 target_id 代表频道 id
-              example: '60163899100000'
+              example: example_target_id
             author_id:
               type: string
               description: 发送者 id, 1 代表系统
-              example: 1
+              example: '1'
             content:
               type: string
               description: 消息内容, 文件，图片，视频时，content 为 url
             msg_id:
               type: string
               description: 消息的 id
-              example: 67637d4c-xxxx-xxxx-xxxx-xxxxx
+              example: example_message_id
             msg_timestamp:
               type: integer
               description: 消息发送时间的毫秒时间戳
@@ -4693,19 +7203,17 @@ components:
             nonce:
               type: string
               description: 随机串，与用户消息发送 api 中传的 nonce 保持一致
-              example: your nonce
+              example: example_nonce
             verify_token:
               type: string
               description: webhook设置中的verify_token
-              example: your verify token
+              example: example_verify_token
             extra:
               type: object
               description: 不同的消息类型，结构不一致
         sn:
           type: integer
-          description: >-
-            消息序号，针对当前session。该字段并不一定有，只在s=0时有，与webhook一致。详见[KOOK
-            websocket说明](https://developer.kookapp.cn/doc/websocket)
+          description: 消息序号，针对当前session。该字段并不一定有，只在s=0时有，与webhook一致。详见[KOOK websocket说明](https://developer.kookapp.cn/doc/websocket)
           example: 1
     image:
       type: object
@@ -4729,11 +7237,11 @@ components:
             name:
               type: string
               description: 多媒体名
-              example: xxx.jpg
+              example: image.jpg
             url:
               type: string
               description: 附件链接
-              example: https://img.kookapp.cn/assets/2020-12/IHT5xxxxxA07o03m.jpg
+              example: https://example.invalid/image.jpg
     video:
       type: object
       description: 视频消息
@@ -4756,11 +7264,11 @@ components:
             name:
               type: string
               description: 多媒体名
-              example: 002iQMhagx07Fx0S4xxxx323o0E010.mp4
+              example: video.mp4
             url:
               type: string
               description: 附件链接
-              example: https://img.kookapp.cn/attachments/2020-12/11/asd.mp4
+              example: https://example.invalid/video.mp4
             file_type:
               description: 文件格式
               type: string
@@ -4802,7 +7310,7 @@ components:
                 - file
             url:
               type: string
-              example: https://img.kookapp.cn/attachments/2020-12/11/asd.txt
+              example: https://example.invalid/file.txt
             file_type:
               description: 文件格式
               type: string
@@ -4867,18 +7375,18 @@ components:
     properties-id:
       type: string
       description: 用户id
-      example: '2418200000'
+      example: example_user_id
     _index_basic:
       type: object
       properties:
         id:
           type: string
           description: 服务器id
-          example: '91686000000'
+          example: example_guild_id
         name:
           type: string
           description: 服务器名称
-          example: Hello
+          example: 示例服务器
         topic:
           type: string
           description: 服务器主题
@@ -4889,7 +7397,7 @@ components:
         icon:
           type: string
           description: 服务器icon的地址
-          example: https://xxx/icons/2020-05/YQyfHxxx.png/icon
+          example: https://example.invalid/guild-icon.png
         notify_type:
           type: integer
           description: 通知类型, `0`代表默认使用服务器通知设置，`1`代表接收所有通知, `2`代表仅@被提及，`3`代表不接收通知
@@ -4910,15 +7418,15 @@ components:
         open_id:
           type: string
           description: 公开服务器id
-          example: '012312413'
+          example: example_open_id
         default_channel_id:
           type: string
           description: 默认频道id
-          example: '5915900001396830'
+          example: example_default_channel_id
         welcome_channel_id:
           type: string
           description: 欢迎频道id
-          example: '5789900001312330'
+          example: example_welcome_channel_id
         boost_num:
           type: integer
           description: 服务器助力数量
@@ -4934,11 +7442,10 @@ components:
           type: integer
           format: unsigned integer
           description: 角色id
-          example: 702
         name:
           type: string
           description: 角色名称
-          example: 管理员
+          example: 示例角色
         color:
           type: integer
           format: unsigned integer
@@ -4968,8 +7475,7 @@ components:
         permissions:
           type: integer
           format: unsigned integer
-          description: >-
-            允许的权限，参见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
+          description: 允许的权限，参见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
           example: 2048
     _index_basic-2:
       type: object
@@ -4978,17 +7484,17 @@ components:
         id:
           type: string
           description: 服务器频道ID
-          example: '3321010478582000'
+          example: example_channel_id
         guild_id:
           $ref: '#/components/schemas/id'
         user_id:
           description: 频道创建者id
           type: string
-          example: '1700000'
+          example: example_user_id
         parent_id:
           type: string
           description: 父分组频道id
-          example: '7480000000000000'
+          example: example_parent_id
         name:
           type: string
           description: 频道名称
@@ -5000,9 +7506,11 @@ components:
         type:
           type: integer
           enum:
+            - 0
             - 1
             - 2
-          description: 频道类型，`1`为文字频道，`2`为语音频道
+            - 4
+          description: 频道类型，`0` 为分组，`1` 为文字频道，`2` 为语音频道，`4` 为帖子频道
         level:
           type: integer
           description: 频道排序
@@ -5026,7 +7534,7 @@ components:
     basic-properties-id:
       type: string
       description: 服务器频道ID
-      example: '3321010478582000'
+      example: example_channel_id
     guild:
       allOf:
         - $ref: '#/components/schemas/basic'
@@ -5035,7 +7543,7 @@ components:
             nickname:
               type: string
               description: 用户在服务器中的昵称
-              example: tz-unn
+              example: 示例昵称
             roles:
               type: array
               description: 用户在当前服务器中的角色 id 组成的列表
@@ -5053,12 +7561,6 @@ components:
               type: boolean
               description: 是否为该服务器主
               example: false
-    properties-type:
-      type: integer
-      enum:
-        - 1
-        - 2
-      description: 频道类型，`1`为文字频道，`2`为语音频道
     GuildChannelPermission:
       type: object
       required:
@@ -5067,23 +7569,20 @@ components:
       properties:
         allow:
           type: integer
-          description: >-
-            允许的权限的结果集，详见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
+          description: 允许的权限的结果集，详见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
           example: 2048
         deny:
           type: integer
-          description: >-
-            拒绝的权限的结果集，详见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
+          description: 拒绝的权限的结果集，详见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
           example: 0
     GuildRoleId:
       type: integer
       format: unsigned integer
       description: 服务器角色id
-      example: 113
     _fields_id:
       type: string
       description: 消息id
-      example: 1c4532f6-*********-93e9-6347f410f91c
+      example: example_message_id
     author:
       description: 消息作者
       allOf:
@@ -5102,12 +7601,12 @@ components:
       example:
         type: bili-video
         url: ''
-        origin_url: https://www.bilibili.com/video/XXXXX
-        av_no: 11J411E
-        iframe_path: https://player.bilibili.com/player.html?xxx=xxx
+        origin_url: https://example.invalid/video/example_video_id
+        av_no: example_video_id
+        iframe_path: https://example.invalid/player/example_video_id
         duration: 97
         title: Title
-        pic: https://**/lc01gi.jpg
+        pic: https://example.invalid/thumbnail.jpg
     embeds:
       type: array
       description: 超链接解析数据
@@ -5123,11 +7622,11 @@ components:
         name:
           type: string
           description: 多媒体名
-          example: xxx.jpg
+          example: image.jpg
         url:
           type: string
           description: 附件链接
-          example: https://img.kookapp.cn/assets/2020-12/IHT5xxxxxA07o03m.jpg
+          example: https://example.invalid/image.jpg
     properties-attachments:
       type: object
       properties:
@@ -5138,11 +7637,11 @@ components:
         name:
           type: string
           description: 多媒体名
-          example: 002iQMhagx07Fx0S4xxxx323o0E010.mp4
+          example: video.mp4
         url:
           type: string
           description: 附件链接
-          example: https://img.kookapp.cn/attachments/2020-12/11/asd.mp4
+          example: https://example.invalid/video.mp4
         file_type:
           description: 文件格式
           type: string
@@ -5172,7 +7671,7 @@ components:
             - file
         url:
           type: string
-          example: https://img.kookapp.cn/attachments/2020-12/11/asd.txt
+          example: https://example.invalid/file.txt
         file_type:
           description: 文件格式
           type: string
@@ -5215,7 +7714,7 @@ components:
         id:
           type: string
           description: 引用消息id
-          example: 1c4532f6-*********-93e9-6347f410f91c
+          example: example_message_id
         type:
           type: integer
           description: 引用消息类型
@@ -5268,13 +7767,12 @@ components:
       properties:
         type:
           type: integer
-          description: 消息类型, 见[type], 不传默认为`1`, 代表文本类型。`9`代表 kmarkdown 消息, `10`代表卡片消息。
+          description: 1 为文本，9 为 KMarkdown，10 为卡片消息。频道消息默认为 9，私信默认为 1。
           enum:
             - 1
             - 9
             - 10
           example: 9
-          default: 1
         content:
           type: string
           description: 消息内容（为了保障消息正常发出，请不要超过8000字符）
@@ -5285,17 +7783,58 @@ components:
         nonce:
           type: string
           description: nonce, 服务端不做处理, 原样返回
+        template_id:
+          type: string
+          description: 模板消息 ID。使用模板时，content 作为模板输入。
+        reply_msg_id:
+          type: string
+          description: 当前消息回复的用户消息 ID。
+    template_id:
+      type: string
+      description: 模板消息 ID。使用模板时，content 作为模板输入。
+    reply_msg_id:
+      type: string
+      description: 当前消息回复的用户消息 ID。
     GuildEmojiId:
       type: string
       description: 表情的id, 可以为Guild Emoji Id或Emoji Id
-      example: 1333609240026275/zTpnkS****0c80ck
+      example: example_guild_id/example_emoji
+    code:
+      type: integer
+      description: 错误码，0代表成功，非0代表失败，具体的错误码参见错误码一览
+      example: 0
+    message:
+      type: string
+      description: 错误消息，具体的返回消息会根据Accept-Language来返回。
+      example: 操作成功
+    ReactionUserListResponse:
+      type: object
+      required:
+        - message
+        - code
+      properties:
+        code:
+          $ref: '#/components/schemas/code'
+        message:
+          $ref: '#/components/schemas/message'
+        data:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/basic'
+              - type: object
+                properties:
+                  reaction_time:
+                    type: integer
+                    description: 用户添加回应的毫秒时间戳
+                    example: 1612323994414
     UserChat:
       type: object
       properties:
         code:
           type: string
           description: 私信会话 Code
-          example: 5c7ec6d021216c136c9198285c15ed47
+          example: example_chat_code
         last_read_time:
           type: integer
           description: 上次阅读消息的时间 (毫秒)
@@ -5317,7 +7856,7 @@ components:
             username:
               type: string
               description: 目标用户名
-              example: 夏天1
+              example: 示例用户
             online:
               type: boolean
               description: 是否在线
@@ -5325,7 +7864,7 @@ components:
             avatar:
               type: string
               description: 头像图片链接
-              example: https://xxx.jpg/icon
+              example: https://example.invalid/avatar.jpg
     UserChatDetail:
       allOf:
         - $ref: '#/components/schemas/UserChat'
@@ -5346,7 +7885,7 @@ components:
     ChatCode:
       type: string
       description: 私聊会话 Code
-      example: 3b4aa448b8xxxxc87a1b3770792e7433
+      example: example_chat_code
     DirectMessage:
       type: object
       properties:
@@ -5359,17 +7898,32 @@ components:
           description: 作者的用户ID
           allOf:
             - $ref: '#/components/schemas/properties-id'
+        author:
+          description: 私信列表中的作者信息，查询单条私信时可能不返回
+          allOf:
+            - $ref: '#/components/schemas/basic'
+        create_at:
+          type: integer
+          format: int64
+          description: 消息创建时间戳（毫秒）
+        updated_at:
+          type: integer
+          format: int64
+          description: 最后编辑时间戳（毫秒），未编辑时为 0
         content:
           type: string
           description: 消息内容
         embeds:
           $ref: '#/components/schemas/embeds'
         attachments:
-          type: object
+          type: array
+          items: {}
         reactions:
           $ref: '#/components/schemas/reactions'
         quote:
-          $ref: '#/components/schemas/quote'
+          anyOf:
+            - $ref: '#/components/schemas/quote'
+            - type: 'null'
         read_status:
           type: boolean
           description: 是否已读
@@ -5380,11 +7934,10 @@ components:
           type: integer
           format: unsigned integer
           description: 角色id
-          example: 702
         name:
           type: string
           description: 角色名称
-          example: 管理员
+          example: 示例角色
         color:
           type: integer
           format: unsigned integer
@@ -5414,8 +7967,7 @@ components:
         permissions:
           type: integer
           format: unsigned integer
-          description: >-
-            允许的权限，参见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
+          description: 允许的权限，参见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
           example: 2048
     GuildEmoji:
       type: object
@@ -5423,7 +7975,7 @@ components:
         name:
           type: string
           description: 表情的名称
-          example: 摇滚啊
+          example: 示例表情
         id:
           $ref: '#/components/schemas/GuildEmojiId'
         user_info:
@@ -5444,7 +7996,7 @@ components:
               description: 与extra字段中的type相同，为1-10
             author_id:
               description: 发送者的用户id
-              example: '2418200000'
+              example: example_user_id
             extra:
               type: object
               properties:
@@ -5492,7 +8044,7 @@ components:
                   example: 255
                 author_id:
                   description: 发送者id, 1 代表系统
-                  example: 1
+                  example: '1'
                 content:
                   example: '[系统消息]'
                 extra:
@@ -5503,13 +8055,13 @@ components:
                     body:
                       type: object
                 msg_id:
-                  example: 63d6a934-xxxx-a1f02c255213
+                  example: example_message_id
                 msg_timestamp:
                   example: 1612704007683
                 nonce:
                   example: ''
                 verify_token:
-                  example: xxx
+                  example: example_verify_token
     reaction-2:
       type: object
       properties:
@@ -5532,7 +8084,7 @@ components:
                         name:
                           type: string
                           description: 表情的名称
-                          example: 摇滚啊
+                          example: 示例表情
                         id:
                           $ref: '#/components/schemas/GuildEmojiId'
                     user_id:
@@ -5666,12 +8218,10 @@ components:
                     icon:
                       type: string
                       description: 服务器icon的地址
-                      example: https://xxx/icons/2020-05/YQyfHxxx.png/icon
+                      example: https://example.invalid/guild-icon.png
                     notify_type:
                       type: integer
-                      description: >-
-                        通知类型, `0`代表默认使用服务器通知设置，`1`代表接收所有通知,
-                        `2`代表仅@被提及，`3`代表不接收通知
+                      description: 通知类型, `0`代表默认使用服务器通知设置，`1`代表接收所有通知, `2`代表仅@被提及，`3`代表不接收通知
                       enum:
                         - 0
                         - 1
@@ -5692,6 +8242,14 @@ components:
                     welcome_channel_id:
                       type: string
                       description: 欢迎频道id
+    properties-type:
+      type: integer
+      enum:
+        - 0
+        - 1
+        - 2
+        - 4
+      description: 频道类型，`0` 为分组，`1` 为文字频道，`2` 为语音频道，`4` 为帖子频道
     BasicEvent:
       $ref: '#/components/schemas/basic-2'
     Guild:
@@ -5710,15 +8268,30 @@ components:
       $ref: '#/components/schemas/properties-type'
     Message:
       $ref: '#/components/schemas/_index_basic-3'
+  securitySchemes:
+    BotToken:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: 机器人鉴权，格式为 `Bot {token}`。
+    PipeToken:
+      type: apiKey
+      in: query
+      name: access_token
+      description: 消息管道令牌
   requestBodies:
     create:
+      required: true
       content:
         application/json:
+          example:
+            channel_id: example_channel_id
+            type: user_id
+            value: example_user_id
           schema:
             type: object
             required:
               - channel_id
-            example: null
             properties:
               channel_id:
                 description: 频道id, 如果频道是分组的id,会同步给所有sync=1的子频道
@@ -5735,9 +8308,10 @@ components:
                 type:
                   - string
                   - integer
-                description: 根据type的值，为用户id或频道id
-                example: '2418239356'
+                description: 根据 type 的值传入用户 ID 或角色 ID
+                example: example_user_id
     update:
+      required: true
       content:
         application/json:
           schema:
@@ -5760,8 +8334,8 @@ components:
                 type:
                   - string
                   - integer
-                description: 根据type的值，为用户id或频道id
-                example: '2418239356'
+                description: 根据 type 的值传入用户 ID 或角色 ID
+                example: example_user_id
               allow:
                 type: integer
                 description: 默认为0,想要设置的允许的权限值
@@ -5771,6 +8345,7 @@ components:
                 description: 默认为0,想要设置的拒绝的权限值
                 default: 0
     delete:
+      required: true
       content:
         application/json:
           schema:
@@ -5793,8 +8368,8 @@ components:
                 type:
                   - string
                   - integer
-                description: 根据type的值，为用户id或频道id
-                example: '2418239356'
+                description: 根据 type 的值传入用户 ID 或角色 ID
+                example: example_user_id
     text:
       content:
         application/json:
@@ -5820,7 +8395,7 @@ components:
                           channel_name:
                             type: string
                             description: 频道名
-                            example: 一个频道
+                            example: 示例频道
                           mention:
                             $ref: '#/components/schemas/mention'
                           mention_all:
@@ -5846,8 +8421,7 @@ components:
                     properties:
                       content:
                         description: 文件链接，与`attachments`的`url`相同
-                        example: >-
-                          https://img.kookapp.cn/assets/2020-12/IHT5xxxxxA07o03m.jpg
+                        example: https://example.invalid/image.jpg
                       type:
                         example: 2
                       extra:
@@ -5865,7 +8439,7 @@ components:
                     properties:
                       content:
                         description: 文件链接，与`attachments`的`url`相同
-                        example: https://img.kookapp.cn/attachments/2020-12/11/asd.mp4
+                        example: https://example.invalid/video.mp4
                       type:
                         example: 3
                       extra:
@@ -5883,7 +8457,7 @@ components:
                     properties:
                       content:
                         description: 文件链接，与`attachments`的`url`相同
-                        example: https://img.kookapp.cn/attachments/2020-12/11/asd.txt
+                        example: https://example.invalid/file.txt
                       type:
                         example: 4
                       extra:
@@ -6148,7 +8722,7 @@ components:
                               content:
                                 type: string
                                 description: 更新后的文本
-                                example: asdaaad
+                                example: 示例消息
                               updated_at:
                                 type: integer
                                 description: 更新时间戳(毫秒)
@@ -6331,7 +8905,7 @@ components:
                                 items:
                                   type: string
                                 example:
-                                  - '601638990000000'
+                                  - example_guild_id
     offline:
       content:
         application/json:
@@ -6363,7 +8937,7 @@ components:
                                 items:
                                   type: string
                                 example:
-                                  - '601638990000000'
+                                  - example_guild_id
     role_add:
       content:
         application/json:
@@ -6656,8 +9230,7 @@ components:
                               avatar:
                                 type: string
                                 description: 头像地址
-                                example: >-
-                                  https://img.kookapp.cn/avatars/2020-02/xxxx.jpg/icon
+                                example: https://example.invalid/avatar.jpg
     click-button:
       content:
         application/json:
@@ -6693,4 +9266,5 @@ components:
                                 $ref: '#/components/schemas/id'
                               user_info:
                                 $ref: '#/components/schemas/guild'
-security: []
+security:
+  - BotToken: []

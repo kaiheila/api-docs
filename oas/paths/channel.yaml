@@ -9,6 +9,11 @@ list:
       - $ref: '../components/parameters/_index.yaml#/PageSizeParam'
       - $ref: '../components/parameters/_index.yaml#/GuildIdParam'
       - $ref: '../components/parameters/_index.yaml#/GuildChannelTypeParam'
+      - name: parent_id
+        in: query
+        description: 父分组频道 ID
+        schema:
+          type: string
     responses:
       '200':
         description: OK
@@ -41,6 +46,12 @@ view:
         description: 目标频道id
         schema:
           $ref: '../components/schemas/_index.yaml#/GuildChannelId'
+      - name: need_children
+        in: query
+        description: 是否返回子频道
+        schema:
+          type: boolean
+          default: false
     responses:
       '200':
         description: OK
@@ -61,6 +72,7 @@ create:
     summary: 创建频道
     operationId: createChannel
     requestBody:
+      required: true
       content:
         application/json:
           schema:
@@ -79,9 +91,14 @@ create:
                 type: string
                 description: 频道名称
               type:
-                allOf:
-                  - $ref: '../components/schemas/_index.yaml#/GuildChannelType'
-                description: 频道类型, `1`为文字，`2`为语音, 默认为`1`
+                type: integer
+                enum: [1, 2, 4]
+                description: 频道类型，`1` 为文字，`2` 为语音，`4` 为帖子，默认为 `1`
+              is_category:
+                type: integer
+                enum: [0, 1]
+                default: 0
+                description: 设为 1 时创建分组，此时只传 guild_id、name 和 is_category。
               limit_amount:
                 type: integer
                 maximum: 99
@@ -113,6 +130,7 @@ delete:
     summary: 删除频道
     operationId: deleteChannelById
     requestBody:
+      required: true
       content:
         application/json:
           schema:
@@ -136,9 +154,9 @@ user-list:
       - 服务器频道相关接口
     summary: 查询语音频道内用户
     operationId: getVoiceChannelUsers
-    description: 只能在语音频道之间移动，用户也必须在其他语音频道在线才能够移动到目标频道。
+    description: 查询指定语音频道中的用户。
     parameters:
-      - name: target_id
+      - name: channel_id
         required: true
         in: query
         description: 目标频道id, 需要是语音频道
@@ -171,15 +189,16 @@ move-user:
     operationId: moveUsersInVoiceChannel
     description: 只能在语音频道之间移动，用户也必须在其他语音频道在线才能够移动到目标频道。
     requestBody:
+      required: true
       content:
         application/json:
           schema:
             type: object
             required:
-              - channel_id
+              - target_id
               - user_ids
             properties:
-              channel_id:
+              target_id:
                 allOf:
                   - $ref: '../components/schemas/_index.yaml#/GuildChannelId'
                   - description: 目标频道id, 需要是语音频道
@@ -206,3 +225,200 @@ move-user:
                           description: 用户id的数组
                           items:
                             $ref: '../components/schemas/_index.yaml#/UserId'
+get-joined-channel:
+  get:
+    tags:
+      - 服务器频道相关接口
+    summary: 根据用户 id 和服务器 id 获取用户所在语音频道
+    operationId: kookChannelUserGetJoinedChannel
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/channel-user
+    parameters:
+      - $ref: '../components/parameters/_index.yaml#/PageNumberParam'
+      - $ref: '../components/parameters/_index.yaml#/PageSizeParam'
+      - name: guild_id
+        in: query
+        description: 服务器 id
+        required: true
+        schema:
+          type: string
+      - name: user_id
+        in: query
+        description: 用户 id
+        required: true
+        schema:
+          type: string
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        items:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                              guild_id:
+                                type: string
+                              master_id:
+                                type: string
+                              parent_id:
+                                type: string
+                              user_id:
+                                type: string
+                              name:
+                                type: string
+                              topic:
+                                type: string
+                              type:
+                                type: integer
+                              level:
+                                type: integer
+                              slow_mode:
+                                type: integer
+                              last_msg_content:
+                                type: string
+                              last_msg_id:
+                                type: string
+                              has_password:
+                                type: boolean
+                        meta:
+                          type: object
+                          properties:
+                            page:
+                              type: integer
+                            page_total:
+                              type: integer
+                            page_size:
+                              type: integer
+                            total:
+                              type: integer
+                        sort:
+                          type: object
+kickout:
+  post:
+    tags:
+      - 服务器频道相关接口
+    summary: 踢出语音频道中的用户
+    operationId: kookChannelKickout
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/channel
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - channel_id
+              - user_id
+            properties:
+              channel_id:
+                type: string
+                description: 目标频道 id, 需要是语音频道
+              user_id:
+                type: string
+                description: 用户 id
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/_index.yaml#/BasicResponse
+update:
+  post:
+    tags:
+      - 服务器频道相关接口
+    summary: 编辑频道
+    operationId: kookChannelUpdate
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/channel
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - channel_id
+            properties:
+              channel_id:
+                type: string
+                description: 服务器中频道的 ID
+              name:
+                type: string
+                description: 频道名称
+              level:
+                type: integer
+                description: 频道排序
+              parent_id:
+                type: string
+                description: 分组频道 ID，设置为 0 为移出分组
+              topic:
+                type: string
+                description: 频道简介，文字频道有效
+              slow_mode:
+                type: integer
+                description: 慢速模式，单位 ms。目前只支持这些值：0, 5000, 10000, 15000, 30000, 60000, 120000, 300000, 600000, 900000, 1800000,
+                  3600000, 7200000, 21600000，文字频道有效
+              limit_amount:
+                type: integer
+                description: 此频道最大能容纳的用户数量，最大值 99，语音频道有效
+              voice_quality:
+                type: string
+                description: 声音质量， 1 流畅， 2 正常， 3 高质量，语音频道有效
+              password:
+                type: string
+                description: 密码，语音频道有效
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                        user_id:
+                          type: string
+                        guild_id:
+                          type: string
+                        guild_type:
+                          type: integer
+                        voice_quality:
+                          type: string
+                        limit_amount:
+                          type: integer
+                        is_category:
+                          type: integer
+                        is_readonly:
+                          type: boolean
+                        parent_id:
+                          type: string
+                        is_private:
+                          type: boolean
+                        server_type:
+                          type: integer
+                        server_url:
+                          type: string
+                        type:
+                          type: integer

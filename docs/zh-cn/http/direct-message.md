@@ -313,7 +313,7 @@ after: 查询参考消息之后的消息，不包括参考消息
 {
     "code": 0,
     "message": "操作成功",
-    "data": {
+    "data": [
         {
             "id": "xxxx",
             "username": "test",
@@ -326,7 +326,7 @@ after: 查询参考消息之后的消息，不包括参考消息
             "nickname": "xxxx",
             "reaction_time": 1612323994414
         }
-    }
+    ]
 }
 ```
 

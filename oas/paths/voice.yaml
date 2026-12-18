@@ -1,0 +1,180 @@
+join:
+  post:
+    tags:
+      - 语音连接相关接口
+    summary: 加入语音频道
+    operationId: kookVoiceJoin
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/voice
+    description: 返回建立媒体连接所需的协商参数。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - channel_id
+            properties:
+              channel_id:
+                type: string
+                description: 需要加入的语音频道 id
+              audio_ssrc:
+                type: integer
+                description: 默认为1111. 传输的语音数据的ssrc, 不熟悉慎改。参见 RFC 3550
+              audio_pt:
+                type: integer
+                description: 默认为111, 传输的语音数据的payload_type,不熟悉慎改。参见 RFC 3551
+              rtcp_mux:
+                type: boolean
+                description: 默认为true.将rtcp与rtp使用同一个端口进行传输，参见 RFC 5761
+              password:
+                type: string
+                description: 有些房间需要密码才能进入，可以传入密码
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        ip:
+                          type: string
+                        port:
+                          type: integer
+                        rtcp_port:
+                          type: integer
+                        audio_ssrc:
+                          type: integer
+                        audio_pt:
+                          type: integer
+                        bitrate:
+                          type: integer
+                        rtcp_mux:
+                          type: boolean
+keep-alive:
+  post:
+    tags:
+      - 语音连接相关接口
+    summary: 保持语音连接活跃
+    operationId: kookVoiceKeepAlive
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/voice
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - channel_id
+            properties:
+              channel_id:
+                type: string
+                description: 需要保持活跃语音频道 id
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - code
+                - message
+              properties:
+                code:
+                  type: integer
+                message:
+                  type: string
+leave:
+  post:
+    tags:
+      - 语音连接相关接口
+    summary: 离开语音频道
+    operationId: kookVoiceLeave
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/voice
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - channel_id
+            properties:
+              channel_id:
+                type: string
+                description: 需要离开的语音频道 id
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - code
+                - message
+              properties:
+                code:
+                  type: integer
+                message:
+                  type: string
+list:
+  get:
+    tags:
+      - 语音连接相关接口
+    summary: 获取机器人已加入的语音频道
+    operationId: kookVoiceList
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/voice
+    parameters:
+      - $ref: '../components/parameters/_index.yaml#/PageNumberParam'
+      - $ref: '../components/parameters/_index.yaml#/PageSizeParam'
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        items:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                              guild_id:
+                                type: string
+                              parent_id:
+                                type: string
+                              name:
+                                type: string
+                        meta:
+                          type: object
+                          properties:
+                            page:
+                              type: integer
+                            page_total:
+                              type: integer
+                            page_size:
+                              type: integer
+                            total:
+                              type: integer
+                        sort:
+                          type: object

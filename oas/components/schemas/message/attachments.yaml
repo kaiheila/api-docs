@@ -8,11 +8,11 @@
 #     name:
 #       type: string
 #       description: 多媒体名
-#       example: 'xxx.jpg'
+#       example: 'image.jpg'
 #     url:
 #       type: string
 #       description: 附件链接
-#       example: 'https://img.kookapp.cn/assets/2020-12/IHT5xxxxxA07o03m.jpg'
+#       example: 'https://example.invalid/image.jpg'
 
 # video:
 #   type: object
@@ -23,10 +23,10 @@
 #         - video
 #     name:
 #       description: 多媒体名
-#       example: 002iQMhagx07Fx0S4xxxx323o0E010.mp4
+#       example: video.mp4
 #     url:
 #       description: 附件链接
-#       example: 'https://img.kookapp.cn/attachments/2020-12/11/asd.mp4'
+#       example: 'https://example.invalid/video.mp4'
 #     file_type:
 #       description: 文件格式
 #       example: 'video/mp4'
@@ -56,7 +56,7 @@
 #         - file
 #     url:
 #       type: string
-#       example: 'https://img.kookapp.cn/attachments/2020-12/11/asd.txt'
+#       example: 'https://example.invalid/file.txt'
 #     name:
 #       type: string
 #       description: 多媒体名

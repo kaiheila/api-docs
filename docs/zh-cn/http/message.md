@@ -454,7 +454,7 @@
 {
     "code": 0,
     "message": "操作成功",
-    "data": {
+    "data": [
         {
             "id": "xxxx",
             "username": "test",
@@ -470,7 +470,7 @@
             "nickname": "xxxx",
             "reaction_time": 1612323994414
         }
-    }
+    ]
 }
 ```
 

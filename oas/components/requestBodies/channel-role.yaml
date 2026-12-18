@@ -1,11 +1,15 @@
 create:
+  required: true
   content:
     application/json:
+      example:
+        channel_id: "example_channel_id"
+        type: user_id
+        value: "example_user_id"
       schema:
         type: object
         required:
           - channel_id
-        example: 
         properties:
           channel_id:
             description: 频道id, 如果频道是分组的id,会同步给所有sync=1的子频道
@@ -22,10 +26,11 @@ create:
             type: 
               - string
               - integer
-            description: 根据type的值，为用户id或频道id
-            example: "2418239356"
+            description: 根据 type 的值传入用户 ID 或角色 ID
+            example: "example_user_id"
 
 update:
+  required: true
   content:
     application/json:
       schema:
@@ -48,8 +53,8 @@ update:
             type: 
               - string
               - integer
-            description: 根据type的值，为用户id或频道id
-            example: "2418239356"
+            description: 根据 type 的值传入用户 ID 或角色 ID
+            example: "example_user_id"
           allow:
             type: integer
             description: 默认为0,想要设置的允许的权限值
@@ -60,6 +65,7 @@ update:
             default: 0
 
 delete:
+  required: true
   content:
     application/json:
       schema:
@@ -82,5 +88,5 @@ delete:
             type: 
               - string
               - integer
-            description: 根据type的值，为用户id或频道id
-            example: "2418239356"
+            description: 根据 type 的值传入用户 ID 或角色 ID
+            example: "example_user_id"

@@ -1,0 +1,551 @@
+category-list:
+  get:
+    tags:
+      - 帖子分区相关接口
+    summary: 获取帖子分区列表
+    operationId: kookCategoryList
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/thread
+    parameters:
+      - name: channel_id
+        in: query
+        description: 帖子频道 id
+        required: true
+        schema:
+          type: string
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        list:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                              name:
+                                type: string
+create:
+  post:
+    tags:
+      - 帖子相关接口
+    summary: 创建帖子
+    operationId: kookThreadCreate
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/thread
+    description: 在帖子频道中创建帖子，content 为序列化后的卡片数组。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - channel_id
+              - guild_id
+              - title
+              - content
+            properties:
+              channel_id:
+                type: string
+                description: 频道 id
+              guild_id:
+                type: string
+                description: 服务器 id
+              category_id:
+                type: string
+                description: 帖子分区 id（若无默认为综合分区）
+              title:
+                type: string
+                description: 标题
+              cover:
+                type: string
+                description: 封面url
+              content:
+                type: string
+                example: '[{"type":"card","theme":"invisible","modules":[{"type":"section","text":{"type":"kmarkdown","content":"KOOK
+                  API test"}}]}]'
+                description: 序列化后的卡片数组字符串
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        status:
+                          type: integer
+                        title:
+                          type: string
+                        cover:
+                          type: string
+                        post_id:
+                          type: string
+                        medias:
+                          type: array
+                          items: {}
+                        preview_content:
+                          type: string
+                        user:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            identify_num:
+                              type: string
+                            username:
+                              type: string
+                            is_vip:
+                              type: boolean
+                            nickname:
+                              type: string
+                            roles:
+                              type: array
+                              items:
+                                type: integer
+                            name_color_role:
+                              type: integer
+                        category: {}
+                        tags:
+                          type: array
+                          items: {}
+                        content:
+                          type: string
+                        mention:
+                          type: array
+                          items: {}
+                        mention_all:
+                          type: boolean
+delete:
+  post:
+    tags:
+      - 帖子相关接口
+    summary: 删除帖子、评论或回复
+    operationId: kookThreadDelete
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/thread
+    description: 通过 thread_id 删除帖子，或通过 post_id 删除评论或回复。同时传入时优先使用 post_id。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          example:
+            channel_id: "example_channel_id"
+            post_id: "example_post_id"
+          schema:
+            type: object
+            required:
+              - channel_id
+            properties:
+              channel_id:
+                type: string
+                description: 频道 id
+              thread_id:
+                type: string
+                description: 帖子id，删除整个贴子时必传，如果同时有post_id只会删除对应post
+              post_id:
+                type: string
+                description: 评论or回复的id，删除评论/回复时必传
+            anyOf:
+              - required:
+                  - thread_id
+              - required:
+                  - post_id
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/_index.yaml#/BasicResponse
+list:
+  get:
+    tags:
+      - 帖子相关接口
+    summary: 帖子列表
+    operationId: kookThreadList
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/thread
+    description: 使用 category_id 筛选分区。向后翻页时，传入上一页最后一条帖子的对应排序时间。
+    parameters:
+      - name: channel_id
+        in: query
+        description: 频道 id
+        required: true
+        schema:
+          type: string
+      - name: category_id
+        in: query
+        description: 帖子分区 id（若无默认为综合分区）
+        required: false
+        schema:
+          type: string
+      - name: sort
+        in: query
+        description: 排序规则，1最新回复 2最新创建，默认按频道设置来
+        required: false
+        schema:
+          type: integer
+          example: 1
+      - name: page_size
+        in: query
+        description: 分页，默认30
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          example: 30
+      - name: time
+        in: query
+        description: 翻页时，从什么时间开始找(传最后一个帖子的对应时间，sort=1时取latest_active_time，sort=2时取create_time)
+        required: false
+        schema:
+          type: integer
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        items:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                              status:
+                                type: integer
+                              title:
+                                type: string
+                              cover:
+                                type: string
+                              post_id:
+                                type: string
+                              medias:
+                                type: array
+                                items: {}
+                              preview_content:
+                                type: string
+                              user:
+                                type: object
+                              category: {}
+                              tags:
+                                type: array
+                                items: {}
+                              latest_active_time:
+                                type: integer
+                                format: int64
+                              create_time:
+                                type: integer
+                                format: int64
+                              is_updated:
+                                type: boolean
+post:
+  get:
+    tags:
+      - 帖子相关接口
+    summary: 获取帖子回复列表
+    operationId: kookThreadPost
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/thread
+    description: order 取 asc 或 desc，查看楼中楼时另传 post_id。
+    parameters:
+      - name: channel_id
+        in: query
+        description: 频道id
+        required: true
+        schema:
+          type: string
+      - name: post_id
+        in: query
+        description: 某一楼评论的post_id，查看楼中楼需要
+        required: false
+        schema:
+          type: string
+      - name: thread_id
+        in: query
+        description: 帖子id
+        required: true
+        schema:
+          type: string
+      - name: time
+        in: query
+        description: 回复的create_time用于分页
+        required: false
+        schema:
+          type: string
+      - name: page_size
+        in: query
+        description: 一页几个
+        required: false
+        schema:
+          type: string
+          example: "20"
+      - name: order
+        in: query
+        description: '''asc''升序 ''desc''降序'
+        required: true
+        schema:
+          type: string
+          enum:
+            - asc
+            - desc
+      - name: page
+        in: query
+        description: 页码
+        required: true
+        schema:
+          type: string
+          example: "1"
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        meta:
+                          type: object
+                          properties:
+                            total:
+                              type: integer
+                            page:
+                              type: integer
+                            page_size:
+                              type: integer
+                            page_total:
+                              type: integer
+                        items:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                              reply_id:
+                                type: string
+                              thread_id:
+                                type: string
+                              is_updated:
+                                type: boolean
+                              mention:
+                                type: array
+                                items: {}
+                              mention_all:
+                                type: boolean
+                              mention_here:
+                                type: boolean
+                              content:
+                                type: string
+                              mention_part:
+                                type: array
+                                items: {}
+                              mention_role_part:
+                                type: array
+                                items: {}
+                              channel_part:
+                                type: array
+                                items: {}
+                              item_part:
+                                type: array
+                                items: {}
+                              belong_to_post_id:
+                                type: string
+                              create_time:
+                                type: integer
+                                format: int64
+                              user:
+                                type: object
+reply:
+  post:
+    tags:
+      - 帖子相关接口
+    summary: 评论或回复帖子
+    operationId: kookThreadReply
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/thread
+    description: content 使用序列化后的卡片数组。
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - channel_id
+              - thread_id
+              - content
+            properties:
+              channel_id:
+                type: string
+                description: 频道 id
+              thread_id:
+                type: string
+                description: 帖子 id
+              reply_id:
+                type: string
+                description: 回复的post_id，如果是评论主楼则不传，回复其它楼和楼中楼则必传
+              content:
+                type: string
+                example: '[{"type":"card","theme":"invisible","modules":[{"type":"section","text":{"type":"kmarkdown","content":"KOOK
+                  API test"}}]}]'
+                description: 序列化后的卡片数组字符串
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        reply_id:
+                          type: string
+                        thread_id:
+                          type: string
+                        is_updated:
+                          type: boolean
+                        mention:
+                          type: array
+                          items: {}
+                        mention_all:
+                          type: boolean
+                        mention_here:
+                          type: boolean
+                        content:
+                          type: string
+                        mention_part:
+                          type: array
+                          items: {}
+                        mention_role_part:
+                          type: array
+                          items: {}
+                        channel_part:
+                          type: array
+                          items: {}
+                        item_part:
+                          type: array
+                          items: {}
+view:
+  get:
+    tags:
+      - 帖子相关接口
+    summary: 帖子详情
+    operationId: kookThreadView
+    externalDocs:
+      url: https://developer.kookapp.cn/doc/http/thread
+    parameters:
+      - name: channel_id
+        in: query
+        description: 频道 id
+        required: true
+        schema:
+          type: string
+      - name: thread_id
+        in: query
+        description: 帖子 id
+        required: true
+        schema:
+          type: string
+    responses:
+      '200':
+        description: OK
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: ../components/schemas/_index.yaml#/BasicResponse
+                - type: object
+                  properties:
+                    data:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        status:
+                          type: integer
+                        title:
+                          type: string
+                        cover:
+                          type: string
+                        post_id:
+                          type: string
+                        medias:
+                          type: array
+                          items: {}
+                        preview_content:
+                          type: string
+                        user:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            identify_num:
+                              type: string
+                            username:
+                              type: string
+                            is_vip:
+                              type: boolean
+                            nickname:
+                              type: string
+                            roles:
+                              type: array
+                              items:
+                                type: integer
+                            name_color_role:
+                              type: integer
+                        category: {}
+                        tags:
+                          type: array
+                          items: {}
+                        content:
+                          type: string
+                        mention:
+                          type: array
+                          items: {}
+                        mention_all:
+                          type: boolean
+                        latest_active_time:
+                          type: integer
+                          format: int64
+                        create_time:
+                          type: integer
+                          format: int64
