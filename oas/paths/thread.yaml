@@ -149,6 +149,9 @@ delete:
         application/json:
           schema:
             type: object
+            example:
+              channel_id: "10001"
+              post_id: "10002"
             required:
               - channel_id
             properties:

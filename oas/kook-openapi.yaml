@@ -798,6 +798,9 @@ paths:
         content:
           application/json:
             schema:
+              example:
+                target_id: "10001"
+                content: "Hello"
               allOf:
                 - $ref: "#/components/schemas/SendMessageRequest"
               type: object
@@ -1676,6 +1679,8 @@ paths:
           application/json:
             schema:
               type: object
+              example:
+                guild_id: "10001"
               anyOf:
                 - required: [guild_id]
                 - required: [channel_id]
