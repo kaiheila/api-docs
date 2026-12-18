@@ -36,7 +36,7 @@
 | page      | query | integer | false | 目标页数                                  |
 | page_size | query | integer | false | 每页数据数量                              |
 | guild_id  | query | string  | true  | 服务器 id                                 |
-| type      | query | integer | false | 频道类型, `1`为文字，`2`为语音, 默认为`1` |
+| type      | query | integer | false | 按频道类型筛选。`1` 为文字，`2` 为语音。不传时返回所有类型的频道和分组 |
 |parent_id  | query | string  | false | 父分组频道 id |
 
 ### 返回参数说明
@@ -47,7 +47,7 @@
 | user_id      | string  | 频道创建者 id  |
 | parent_id    | string  | 父分组频道 id  |
 | name         | string  | 频道名称       |
-| type         | int     | 频道类型       |
+| type         | int     | 频道类型，`0` 分组，`1` 文字，`2` 语音，`4` 帖子 |
 | level        | int     | 频道排序       |
 | limit_amount | int     | 人数限制       |
 | is_category  | boolean | 是否为分组类型 |
@@ -87,7 +87,7 @@
       "page_size": 50,
       "total": 2
     },
-    "sort": []
+    "sort": {}
   }
 }
 ```

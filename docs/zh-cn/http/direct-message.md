@@ -23,12 +23,13 @@
 | type        | int     | 消息类型         |
 | author_id   | string  | 作者的用户 ID    |
 | author      | object  | 消息列表中可返回的作者信息，查询单条消息时可能不返回，请使用 `author_id` 判断发送者 |
+| create_at   | int     | 消息创建时间戳（毫秒） |
 | updated_at  | int     | 最后编辑时间戳（毫秒），未编辑时为 `0` |
 | content     | string  | 消息内容         |
 | embeds      | array   | 超链接解析数据   |
 | attachments | array   | 附加的多媒体数据 |
 | reactions   | array   | 回应数据         |
-| quote       | map     | 引用数据         |
+| quote       | map / null / string | 引用消息。无引用时，列表中可为 `null`，详情中可为空字符串 |
 | read_status | boolean | 是否已读         |
 
 ## 消息配额说明
@@ -95,7 +96,7 @@ after: 查询参考消息之后的消息，不包括参考消息
   "data": {
     "items": [
       {
-        "id": "3dcca4b3-ae4e-474264e0b676",
+        "id": "example_message_id",
         "type": 1,
         "content": "Hello",
         "embeds": [],
@@ -103,7 +104,11 @@ after: 查询参考消息之后的消息，不包括参考消息
         "create_at": 1612677356950,
         "updated_at": 0,
         "reactions": [],
-        "author_id": "8444",
+        "author_id": "example_user_id",
+        "author": {
+          "id": "example_user_id",
+          "username": "示例用户"
+        },
         "image_name": "",
         "read_status": false,
         "quote": null,
@@ -140,24 +145,24 @@ after: 查询参考消息之后的消息，不包括参考消息
     "code": 0,
     "message": "操作成功",
     "data": {
-        "id": "0623c444-ca46-41ed-b17a-2870b69488e6",
+        "id": "example_message_id",
         "type": 9,
-        "content": "ncoixhskbhjcnjhsk",
+        "content": "你好，KOOK",
         "embeds": [],
-        "attachments": false,
+        "attachments": [],
         "create_at": 1684840220824,
         "updated_at": 0,
         "reactions": [
             {
                 "emoji": {
-                    "id": "1015054289/2/H20B7O7s8c08c08c",
-                    "name": "--"
+                    "id": "example_guild_id/example_emoji",
+                    "name": "示例表情"
                 },
                 "count": 1,
                 "me": true
             }
         ],
-        "author_id": "3264360465",
+        "author_id": "example_user_id",
         "image_name": "",
         "mention_info": {
             "mention_part": [],
@@ -166,7 +171,7 @@ after: 查询参考消息之后的消息，不包括参考消息
         },
         "from_type": 0,
         "msg_icon": "",
-        "quote": null
+        "quote": ""
     }
 }
 ```

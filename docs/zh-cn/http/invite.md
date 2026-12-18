@@ -153,7 +153,7 @@
 
 ### 参数列表
 
-可使用邀请码 `id` 或完整邀请链接 `invite_url` 指定邀请。`id` 对应[获取邀请列表](#获取邀请列表)返回的 `url_code`。
+邀请码 `id` 与完整邀请链接 `invite_url` 至少传一个。仅传 `guild_id` 无法查询。`id` 对应[获取邀请列表](#获取邀请列表)返回的 `url_code`。
 
 | 参数名 | 位置 | 类型 | 必需 | 说明 |
 | ------ | ---- | ---- | ---- | ---- |
@@ -163,8 +163,8 @@
 | status | query | int | false | `0` 未退出，`254` 已退出，`-1` 全部，默认为 `-1` |
 | start_time | query | string | false | 加入时间范围的起点，如 `2026-06-01 12:00:00` |
 | end_time | query | string | false | 加入时间范围的终点，如 `2026-06-02 12:00:00` |
-| page | query | int | true | 页码 |
-| page_size | query | int | true | 每页数量 |
+| page | query | int | false | 页码，默认 1 |
+| page_size | query | int | false | 每页数量，默认 50 |
 
 ### 请求示例
 
