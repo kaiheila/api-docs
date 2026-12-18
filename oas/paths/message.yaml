@@ -59,6 +59,7 @@ view:
     description: 获取消息详情
     parameters:
       - name: msg_id
+        required: true
         in: query
         description: 消息id
         schema:

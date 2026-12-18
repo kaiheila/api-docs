@@ -5,7 +5,12 @@ index:
     summary: 频道角色权限详情
     operationId: getChannelRoleById
     parameters:
-      - $ref: '../components/parameters/_index.yaml#/GuildChannelIdParam'
+      - name: channel_id
+        in: query
+        required: true
+        description: 频道 ID
+        schema:
+          $ref: '../components/schemas/_index.yaml#/GuildChannelId'
     responses:
       '200':
         description: OK
@@ -117,6 +122,7 @@ delete:
     tags:
       - 服务器频道相关接口
     summary: 删除频道角色权限
+    operationId: kookChannelRoleDelete
     requestBody:
       $ref: '../components/requestBodies/channel-role.yaml#/delete'
     responses:

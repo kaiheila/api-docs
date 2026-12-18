@@ -2251,6 +2251,7 @@ paths:
       summary: 修改服务器中的用户昵称
       operationId: changeUserNickname
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -2281,6 +2282,7 @@ paths:
       summary: 离开服务器
       operationId: leaveGuild
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -2304,6 +2306,7 @@ paths:
       summary: 踢出服务器
       operationId: kickUserById
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -2384,6 +2387,7 @@ paths:
       summary: 添加服务器闭麦或静音
       operationId: muteUserById
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -2419,6 +2423,7 @@ paths:
       summary: 删除服务器闭麦或静音
       operationId: unmuteUserById
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -2458,6 +2463,11 @@ paths:
         - $ref: '#/components/parameters/PageSizeParam'
         - $ref: '#/components/parameters/GuildIdParam'
         - $ref: '#/components/parameters/GuildChannelTypeParam'
+        - name: parent_id
+          in: query
+          description: 父分组频道 ID
+          schema:
+            type: string
       responses:
         '200':
           description: OK
@@ -2490,6 +2500,12 @@ paths:
           description: 目标频道id
           schema:
             $ref: '#/components/schemas/basic-properties-id'
+        - name: need_children
+          in: query
+          description: 是否返回子频道
+          schema:
+            type: boolean
+            default: false
       responses:
         '200':
           description: OK
@@ -2509,6 +2525,7 @@ paths:
       summary: 创建频道
       operationId: createChannel
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -2530,6 +2547,13 @@ paths:
                   allOf:
                     - $ref: '#/components/schemas/properties-type'
                   description: 频道类型，`1` 为文字，`2` 为语音，`4` 为帖子，默认为 `1`
+                is_category:
+                  type: integer
+                  enum:
+                    - 0
+                    - 1
+                  default: 0
+                  description: 设为 1 时创建分组，此时只传 guild_id、name 和 is_category。
                 limit_amount:
                   type: integer
                   maximum: 99
@@ -2560,6 +2584,7 @@ paths:
       summary: 删除频道
       operationId: deleteChannelById
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -2582,9 +2607,9 @@ paths:
         - 服务器频道相关接口
       summary: 查询语音频道内用户
       operationId: getVoiceChannelUsers
-      description: 只能在语音频道之间移动，用户也必须在其他语音频道在线才能够移动到目标频道。
+      description: 查询指定语音频道中的用户。
       parameters:
-        - name: target_id
+        - name: channel_id
           required: true
           in: query
           description: 目标频道id, 需要是语音频道
@@ -2616,15 +2641,16 @@ paths:
       operationId: moveUsersInVoiceChannel
       description: 只能在语音频道之间移动，用户也必须在其他语音频道在线才能够移动到目标频道。
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               type: object
               required:
-                - channel_id
+                - target_id
                 - user_ids
               properties:
-                channel_id:
+                target_id:
                   allOf:
                     - $ref: '#/components/schemas/basic-properties-id'
                     - description: 目标频道id, 需要是语音频道
@@ -2658,7 +2684,12 @@ paths:
       summary: 频道角色权限详情
       operationId: getChannelRoleById
       parameters:
-        - $ref: '#/components/parameters/GuildChannelIdParam'
+        - name: channel_id
+          in: query
+          required: true
+          description: 频道 ID
+          schema:
+            $ref: '#/components/schemas/basic-properties-id'
       responses:
         '200':
           description: OK
@@ -2767,6 +2798,7 @@ paths:
       tags:
         - 服务器频道相关接口
       summary: 删除频道角色权限
+      operationId: kookChannelRoleDelete
       requestBody:
         $ref: '#/components/requestBodies/delete'
       responses:
@@ -2843,6 +2875,7 @@ paths:
       description: 获取消息详情
       parameters:
         - name: msg_id
+          required: true
           in: query
           description: 消息id
           schema:
@@ -2866,6 +2899,7 @@ paths:
       summary: 发送频道聊天消息
       operationId: sendChannelMessage
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -2881,8 +2915,7 @@ paths:
                       description: 目标频道 id
                     temp_target_id:
                       type: string
-                      description: >-
-                        用户id,如果传了，代表该消息是临时消息，该消息不会存数据库，但是会在频道内只给该用户推送临时消息。用于在频道内针对用户的操作进行单独的回应通知等。
+                      description: 用户id,如果传了，代表该消息是临时消息，该消息不会存数据库，但是会在频道内只给该用户推送临时消息。用于在频道内针对用户的操作进行单独的回应通知等。
       responses:
         '200':
           description: OK
@@ -2912,7 +2945,9 @@ paths:
       tags:
         - 频道消息相关接口
       summary: 更新频道聊天消息
+      operationId: kookMessageUpdate
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -2926,6 +2961,10 @@ paths:
                 content:
                   type: string
                   description: 消息内容
+                template_id:
+                  $ref: '#/components/schemas/template_id'
+                reply_msg_id:
+                  $ref: '#/components/schemas/reply_msg_id'
                 quote:
                   allOf:
                     - $ref: '#/components/schemas/_fields_id'
@@ -2945,7 +2984,9 @@ paths:
       tags:
         - 频道消息相关接口
       summary: 删除频道聊天消息
+      operationId: kookMessageDelete
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -2976,6 +3017,7 @@ paths:
           schema:
             $ref: '#/components/schemas/_fields_id'
         - name: emoji
+          required: true
           in: query
           description: emoji的id, 可以为GuildEmoji或者Emoji, 注意：在get中，应该进行urlencode
           schema:
@@ -3009,6 +3051,7 @@ paths:
       summary: 为消息添加回应
       operationId: addMessageReaction
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3033,7 +3076,9 @@ paths:
       tags:
         - 频道消息相关接口
       summary: 为消息删除回应
+      operationId: kookMessageDeleteReaction
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3062,6 +3107,7 @@ paths:
       tags:
         - 私聊会话
       summary: 获取私信频道列表
+      operationId: kookUserChatList
       parameters:
         - $ref: '#/components/parameters/PageNumberParam'
         - $ref: '#/components/parameters/PageSizeParam'
@@ -3089,6 +3135,7 @@ paths:
       tags:
         - 私聊会话
       summary: 获取私信频道详情
+      operationId: kookUserChatView
       parameters:
         - name: chat_code
           in: query
@@ -3115,11 +3162,15 @@ paths:
       tags:
         - 私聊会话
       summary: 创建私信频道
+      operationId: kookUserChatCreate
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               type: object
+              required:
+                - target_id
               properties:
                 target_id:
                   allOf:
@@ -3144,7 +3195,9 @@ paths:
       tags:
         - 私聊会话
       summary: 删除私信频道
+      operationId: kookUserChatDelete
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3168,6 +3221,7 @@ paths:
       tags:
         - 私聊消息相关接口
       summary: 获取私信消息列表
+      operationId: kookDirectMessageList
       parameters:
         - name: chat_code
           in: query
@@ -3214,14 +3268,23 @@ paths:
       tags:
         - 私聊消息相关接口
       summary: 发送私信聊天消息
+      operationId: kookDirectMessageCreate
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               allOf:
                 - $ref: '#/components/schemas/SendMessageRequest'
               type: object
+              anyOf:
+                - required:
+                    - target_id
+                - required:
+                    - chat_code
               properties:
+                chat_code:
+                  $ref: '#/components/schemas/ChatCode'
                 target_id:
                   allOf:
                     - $ref: '#/components/schemas/properties-id'
@@ -3255,7 +3318,9 @@ paths:
       tags:
         - 私聊消息相关接口
       summary: 更新私信聊天消息
+      operationId: kookDirectMessageUpdate
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3269,6 +3334,10 @@ paths:
                 content:
                   type: string
                   description: 消息内容
+                template_id:
+                  $ref: '#/components/schemas/template_id'
+                reply_msg_id:
+                  $ref: '#/components/schemas/reply_msg_id'
                 quote:
                   allOf:
                     - $ref: '#/components/schemas/_fields_id'
@@ -3285,7 +3354,9 @@ paths:
       tags:
         - 私聊消息相关接口
       summary: 删除私信聊天消息
+      operationId: kookDirectMessageDelete
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3307,6 +3378,7 @@ paths:
       tags:
         - 私聊消息相关接口
       summary: 获取消息某个回应的用户列表
+      operationId: kookDirectMessageReactionList
       parameters:
         - name: msg_id
           in: query
@@ -3315,6 +3387,7 @@ paths:
           schema:
             $ref: '#/components/schemas/_fields_id'
         - name: emoji
+          required: true
           in: query
           description: emoji的id, 可以为GuildEmoji或者Emoji, 注意：在get中，应该进行urlencode
           schema:
@@ -3345,7 +3418,9 @@ paths:
       tags:
         - 私聊消息相关接口
       summary: 为消息添加回应
+      operationId: kookDirectMessageAddReaction
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3370,7 +3445,9 @@ paths:
       tags:
         - 私聊消息相关接口
       summary: 为消息删除回应
+      operationId: kookDirectMessageDeleteReaction
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3427,6 +3504,7 @@ paths:
       tags:
         - 用户相关接口
       summary: 获取当前用户信息
+      operationId: kookUserMe
       responses:
         '200':
           description: OK
@@ -3463,6 +3541,7 @@ paths:
       tags:
         - 用户相关接口
       summary: 获取目标用户信息
+      operationId: kookUserView
       parameters:
         - $ref: '#/components/parameters/UserIdParam'
         - name: guild_id
@@ -3507,6 +3586,7 @@ paths:
       tags:
         - 用户相关接口
       summary: 机器人下线
+      operationId: kookUserOffline
       responses:
         '200':
           description: OK
@@ -3520,11 +3600,15 @@ paths:
       tags:
         - 附件相关接口
       summary: 上传多媒体文件
+      operationId: kookAssetCreate
       requestBody:
+        required: true
         content:
           multipart/form-data:
             schema:
               type: object
+              required:
+                - file
               properties:
                 file:
                   type: string
@@ -3546,13 +3630,13 @@ paths:
                           url:
                             type: string
                             description: 资源url
-                            example: >-
-                              https://img.kookapp.cn/attachments/2021-01/18/xxxxxxxxx.txt
+                            example: https://img.kookapp.cn/attachments/2021-01/18/xxxxxxxxx.txt
   /guild-role/list:
     get:
       tags:
         - 服务器角色权限相关接口
       summary: 获取服务器角色列表
+      operationId: kookGuildRoleList
       parameters:
         - $ref: '#/components/parameters/GuildIdParam'
         - $ref: '#/components/parameters/PageNumberParam'
@@ -3582,7 +3666,9 @@ paths:
       tags:
         - 服务器角色权限相关接口
       summary: 创建服务器角色
+      operationId: kookGuildRoleCreate
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3612,7 +3698,9 @@ paths:
       tags:
         - 服务器角色权限相关接口
       summary: 更新服务器角色
+      operationId: kookGuildRoleUpdate
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3656,8 +3744,7 @@ paths:
                 permissions:
                   type: integer
                   format: unsigned integer
-                  description: >-
-                    权限,参见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
+                  description: 权限,参见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
                   example: 2048
       responses:
         '200':
@@ -3676,7 +3763,9 @@ paths:
       tags:
         - 服务器角色权限相关接口
       summary: 删除服务器角色
+      operationId: kookGuildRoleDelete
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3707,6 +3796,7 @@ paths:
       summary: 赋予用户角色
       operationId: grantGuildRole
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3749,7 +3839,9 @@ paths:
       tags:
         - 服务器角色权限相关接口
       summary: 删除用户角色
+      operationId: kookGuildRoleRevoke
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3841,6 +3933,7 @@ paths:
       summary: 更新用户亲密度
       operationId: updateIntimacy
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3910,6 +4003,7 @@ paths:
       operationId: createGuildEmoji
       description: Header 中 Content-Type 必须为 multipart/form-data
       requestBody:
+        required: true
         content:
           multipart/form-data:
             schema:
@@ -3946,6 +4040,7 @@ paths:
       summary: 更新服务器表情
       operationId: updateGuildEmoji
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -3975,6 +4070,7 @@ paths:
       operationId: deleteGuildEmoji
       summary: 删除服务器表情
       requestBody:
+        required: true
         content:
           multipart/form-data:
             schema:
@@ -4053,10 +4149,16 @@ paths:
       summary: 创建邀请链接
       description: 服务器id或者频道id必须填一个
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               type: object
+              anyOf:
+                - required:
+                    - guild_id
+                - required:
+                    - channel_id
               properties:
                 guild_id:
                   $ref: '#/components/schemas/id'
@@ -4064,9 +4166,7 @@ paths:
                   $ref: '#/components/schemas/basic-properties-id'
                 duration:
                   type: integer
-                  description: >-
-                    邀请链接有效时长（秒）（ 0 => 永不； 1800 => 0.5小时； 3600 => 1个小时； 21600 =>
-                    6个小时； 43200 => 12个小时； 86400 => 1天； 604800 => 7天）
+                  description: 邀请链接有效时长（秒）（ 0 => 永不； 1800 => 0.5小时； 3600 => 1个小时； 21600 => 6个小时； 43200 => 12个小时； 86400 => 1天； 604800 => 7天）
                   default: 604800
                   example: 604800
                   enum:
@@ -4079,9 +4179,7 @@ paths:
                     - 604800
                 setting_times:
                   type: integer
-                  description: >-
-                    设置的次数 （ -1 => 无限制； 1 => 1次使用； 5 => 5次使用； 10 => 10次使用 ；25 =>
-                    25次使用； 50 => 50次使用； 100 => 100次使用）
+                  description: 设置的次数 （ -1 => 无限制； 1 => 1次使用； 5 => 5次使用； 10 => 10次使用 ；25 => 25次使用； 50 => 50次使用； 100 => 100次使用）
                   default: -1
                   example: -1
                   enum:
@@ -4117,6 +4215,7 @@ paths:
       operationId: deleteInvite
       description: 服务器id或者频道id必须填一个
       requestBody:
+        required: true
         content:
           application/json:
             schema:
@@ -4644,9 +4743,7 @@ components:
       properties:
         s:
           type: integer
-          description: >-
-            websocket信令，详见[KOOK
-            websocket说明](https://developer.kookapp.cn/doc/websocket)
+          description: websocket信令，详见[KOOK websocket说明](https://developer.kookapp.cn/doc/websocket)
           example: 0
         d:
           type: object
@@ -4663,9 +4760,7 @@ components:
           properties:
             channel_type:
               type: string
-              description: >-
-                消息频道类型, 群体消息为`GROUP`，个人消息为`PERSON`。例如，向频道内发送的消息为`GROUP`,
-                按钮返回事件为`PERSON`
+              description: 消息频道类型, 群体消息为`GROUP`，个人消息为`PERSON`。例如，向频道内发送的消息为`GROUP`, 按钮返回事件为`PERSON`
               example: GROUP
               enum:
                 - GROUP
@@ -4704,9 +4799,7 @@ components:
               description: 不同的消息类型，结构不一致
         sn:
           type: integer
-          description: >-
-            消息序号，针对当前session。该字段并不一定有，只在s=0时有，与webhook一致。详见[KOOK
-            websocket说明](https://developer.kookapp.cn/doc/websocket)
+          description: 消息序号，针对当前session。该字段并不一定有，只在s=0时有，与webhook一致。详见[KOOK websocket说明](https://developer.kookapp.cn/doc/websocket)
           example: 1
     image:
       type: object
@@ -4969,8 +5062,7 @@ components:
         permissions:
           type: integer
           format: unsigned integer
-          description: >-
-            允许的权限，参见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
+          description: 允许的权限，参见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
           example: 2048
     _index_basic-2:
       type: object
@@ -5070,13 +5162,11 @@ components:
       properties:
         allow:
           type: integer
-          description: >-
-            允许的权限的结果集，详见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
+          description: 允许的权限的结果集，详见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
           example: 2048
         deny:
           type: integer
-          description: >-
-            拒绝的权限的结果集，详见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
+          description: 拒绝的权限的结果集，详见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
           example: 0
     GuildRoleId:
       type: integer
@@ -5271,13 +5361,12 @@ components:
       properties:
         type:
           type: integer
-          description: 消息类型, 见[type], 不传默认为`1`, 代表文本类型。`9`代表 kmarkdown 消息, `10`代表卡片消息。
+          description: 1 为文本，9 为 KMarkdown，10 为卡片消息。频道消息默认为 9，私信默认为 1。
           enum:
             - 1
             - 9
             - 10
           example: 9
-          default: 1
         content:
           type: string
           description: 消息内容（为了保障消息正常发出，请不要超过8000字符）
@@ -5288,6 +5377,18 @@ components:
         nonce:
           type: string
           description: nonce, 服务端不做处理, 原样返回
+        template_id:
+          type: string
+          description: 模板消息 ID。使用模板时，content 作为模板输入。
+        reply_msg_id:
+          type: string
+          description: 当前消息回复的用户消息 ID。
+    template_id:
+      type: string
+      description: 模板消息 ID。使用模板时，content 作为模板输入。
+    reply_msg_id:
+      type: string
+      description: 当前消息回复的用户消息 ID。
     GuildEmojiId:
       type: string
       description: 表情的id, 可以为Guild Emoji Id或Emoji Id
@@ -5417,8 +5518,7 @@ components:
         permissions:
           type: integer
           format: unsigned integer
-          description: >-
-            允许的权限，参见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
+          description: 允许的权限，参见[权限说明](https://developer.kookapp.cn/doc/http/guild-role#权限说明)
           example: 2048
     GuildEmoji:
       type: object
@@ -5672,9 +5772,7 @@ components:
                       example: https://xxx/icons/2020-05/YQyfHxxx.png/icon
                     notify_type:
                       type: integer
-                      description: >-
-                        通知类型, `0`代表默认使用服务器通知设置，`1`代表接收所有通知,
-                        `2`代表仅@被提及，`3`代表不接收通知
+                      description: 通知类型, `0`代表默认使用服务器通知设置，`1`代表接收所有通知, `2`代表仅@被提及，`3`代表不接收通知
                       enum:
                         - 0
                         - 1
@@ -5713,8 +5811,15 @@ components:
       $ref: '#/components/schemas/properties-type'
     Message:
       $ref: '#/components/schemas/_index_basic-3'
+  securitySchemes:
+    BotToken:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: 机器人鉴权，格式为 `Bot {token}`。
   requestBodies:
     create:
+      required: true
       content:
         application/json:
           schema:
@@ -5738,9 +5843,10 @@ components:
                 type:
                   - string
                   - integer
-                description: 根据type的值，为用户id或频道id
+                description: 根据 type 的值传入用户 ID 或角色 ID
                 example: '2418239356'
     update:
+      required: true
       content:
         application/json:
           schema:
@@ -5763,7 +5869,7 @@ components:
                 type:
                   - string
                   - integer
-                description: 根据type的值，为用户id或频道id
+                description: 根据 type 的值传入用户 ID 或角色 ID
                 example: '2418239356'
               allow:
                 type: integer
@@ -5774,6 +5880,7 @@ components:
                 description: 默认为0,想要设置的拒绝的权限值
                 default: 0
     delete:
+      required: true
       content:
         application/json:
           schema:
@@ -5796,7 +5903,7 @@ components:
                 type:
                   - string
                   - integer
-                description: 根据type的值，为用户id或频道id
+                description: 根据 type 的值传入用户 ID 或角色 ID
                 example: '2418239356'
     text:
       content:
@@ -5849,8 +5956,7 @@ components:
                     properties:
                       content:
                         description: 文件链接，与`attachments`的`url`相同
-                        example: >-
-                          https://img.kookapp.cn/assets/2020-12/IHT5xxxxxA07o03m.jpg
+                        example: https://img.kookapp.cn/assets/2020-12/IHT5xxxxxA07o03m.jpg
                       type:
                         example: 2
                       extra:
@@ -6659,8 +6765,7 @@ components:
                               avatar:
                                 type: string
                                 description: 头像地址
-                                example: >-
-                                  https://img.kookapp.cn/avatars/2020-02/xxxx.jpg/icon
+                                example: https://img.kookapp.cn/avatars/2020-02/xxxx.jpg/icon
     click-button:
       content:
         application/json:
@@ -6696,4 +6801,5 @@ components:
                                 $ref: '#/components/schemas/id'
                               user_info:
                                 $ref: '#/components/schemas/guild'
-security: []
+security:
+  - BotToken: []

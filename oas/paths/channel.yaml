@@ -9,6 +9,11 @@ list:
       - $ref: '../components/parameters/_index.yaml#/PageSizeParam'
       - $ref: '../components/parameters/_index.yaml#/GuildIdParam'
       - $ref: '../components/parameters/_index.yaml#/GuildChannelTypeParam'
+      - name: parent_id
+        in: query
+        description: 父分组频道 ID
+        schema:
+          type: string
     responses:
       '200':
         description: OK
@@ -41,6 +46,12 @@ view:
         description: 目标频道id
         schema:
           $ref: '../components/schemas/_index.yaml#/GuildChannelId'
+      - name: need_children
+        in: query
+        description: 是否返回子频道
+        schema:
+          type: boolean
+          default: false
     responses:
       '200':
         description: OK
@@ -61,6 +72,7 @@ create:
     summary: 创建频道
     operationId: createChannel
     requestBody:
+      required: true
       content:
         application/json:
           schema:
@@ -82,6 +94,11 @@ create:
                 allOf:
                   - $ref: '../components/schemas/_index.yaml#/GuildChannelType'
                 description: 频道类型，`1` 为文字，`2` 为语音，`4` 为帖子，默认为 `1`
+              is_category:
+                type: integer
+                enum: [0, 1]
+                default: 0
+                description: 设为 1 时创建分组，此时只传 guild_id、name 和 is_category。
               limit_amount:
                 type: integer
                 maximum: 99
@@ -113,6 +130,7 @@ delete:
     summary: 删除频道
     operationId: deleteChannelById
     requestBody:
+      required: true
       content:
         application/json:
           schema:
@@ -136,9 +154,9 @@ user-list:
       - 服务器频道相关接口
     summary: 查询语音频道内用户
     operationId: getVoiceChannelUsers
-    description: 只能在语音频道之间移动，用户也必须在其他语音频道在线才能够移动到目标频道。
+    description: 查询指定语音频道中的用户。
     parameters:
-      - name: target_id
+      - name: channel_id
         required: true
         in: query
         description: 目标频道id, 需要是语音频道
@@ -171,15 +189,16 @@ move-user:
     operationId: moveUsersInVoiceChannel
     description: 只能在语音频道之间移动，用户也必须在其他语音频道在线才能够移动到目标频道。
     requestBody:
+      required: true
       content:
         application/json:
           schema:
             type: object
             required:
-              - channel_id
+              - target_id
               - user_ids
             properties:
-              channel_id:
+              target_id:
                 allOf:
                   - $ref: '../components/schemas/_index.yaml#/GuildChannelId'
                   - description: 目标频道id, 需要是语音频道

@@ -205,13 +205,12 @@ SendMessageRequest:
   properties:
     type:
       type: integer
-      description: 消息类型, 见[type], 不传默认为`1`, 代表文本类型。`9`代表 kmarkdown 消息, `10`代表卡片消息。
+      description: 1 为文本，9 为 KMarkdown，10 为卡片消息。频道消息默认为 9，私信默认为 1。
       enum:
         - 1
         - 9
         - 10
       example: 9
-      default: 1
     content:
       type: string
       description: 消息内容（为了保障消息正常发出，请不要超过8000字符）
@@ -222,6 +221,12 @@ SendMessageRequest:
     nonce:
       type: string
       description: nonce, 服务端不做处理, 原样返回
+    template_id:
+      type: string
+      description: 模板消息 ID。使用模板时，content 作为模板输入。
+    reply_msg_id:
+      type: string
+      description: 当前消息回复的用户消息 ID。
 
 GuildEmojiId:
   type: string

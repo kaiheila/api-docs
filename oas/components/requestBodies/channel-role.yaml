@@ -1,4 +1,5 @@
 create:
+  required: true
   content:
     application/json:
       schema:
@@ -22,10 +23,11 @@ create:
             type: 
               - string
               - integer
-            description: 根据type的值，为用户id或频道id
+            description: 根据 type 的值传入用户 ID 或角色 ID
             example: "2418239356"
 
 update:
+  required: true
   content:
     application/json:
       schema:
@@ -48,7 +50,7 @@ update:
             type: 
               - string
               - integer
-            description: 根据type的值，为用户id或频道id
+            description: 根据 type 的值传入用户 ID 或角色 ID
             example: "2418239356"
           allow:
             type: integer
@@ -60,6 +62,7 @@ update:
             default: 0
 
 delete:
+  required: true
   content:
     application/json:
       schema:
@@ -82,5 +85,5 @@ delete:
             type: 
               - string
               - integer
-            description: 根据type的值，为用户id或频道id
+            description: 根据 type 的值传入用户 ID 或角色 ID
             example: "2418239356"
