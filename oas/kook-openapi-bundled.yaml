@@ -1372,6 +1372,24 @@ tags:
     description: 亲密度相关接口
   - name: 附件相关接口
     description: 附件相关接口
+  - name: 黑名单相关接口
+    description: 查询黑名单，添加或移除黑名单用户。
+  - name: 助力记录相关接口
+    description: 查询服务器的助力记录。
+  - name: 帖子分区相关接口
+    description: 查询帖子频道的分区。
+  - name: 帖子相关接口
+    description: 管理帖子、评论和回复。
+  - name: 消息模板相关接口
+    description: 查询和管理消息模板。
+  - name: 好友相关接口
+    description: 管理好友、好友申请和屏蔽列表。
+  - name: 游戏与动态相关接口
+    description: 管理游戏信息和用户动态。
+  - name: 语音连接相关接口
+    description: 建立、维护和断开语音连接。
+  - name: 服务器徽章相关接口
+    description: 获取服务器徽章。
   - name: 事件通知介绍
     description: "# 事件结构/格式说明\r\n\r\n当 websocket 或 webhook 收到 `s=0` 的消息时，代表当前收到的消息是事件(包含用户的聊天消息及系统的通知消息等)。本文会具体描述所有的事件类型，并且明确其字段的含义。开发者可以根据本文档做出相应的开发处理。\r\n\r\n## 事件基本结构及含义说明\r\n\r\n目前所有的消息都会有如下的结构：\r\n\r\n```json\r\n{\r\n  \"s\": 0, // 信令类型\r\n  \"d\": {} //数据\r\n}\r\n```\r\n\r\n本文主要讲述的是当 `s=0` 时，data 的数据结构，信令的具体含义参见[websocket](https://developer.kookapp.cn/doc/websocket).\r\n\r\n## 事件主要格式\r\n\r\n### 格式说明\r\n\r\n| 字段          | 类型   | 说明                                                                                               |\r\n| ------------- | ------ |--------------------------------------------------------------------------------------------------|\r\n| channel_type  | string | 消息通道类型, `GROUP` 为组播消息, `PERSON` 为单播消息, `BROADCAST` 为广播消息                                         |\r\n| type          | int    | 1:文字消息, 2:图片消息，3:视频消息，4:文件消息， 8:音频消息，9:KMarkdown，10:card 消息，255:系统消息, 其它的暂未开放                    |\r\n| target_id     | string | 发送目的, 频道消息类时, 代表的是频道 channel_id，如果 channel_type 为 `GROUP` 组播且 type 为 `255` 系统消息时，则代表服务器 guild_id |\r\n| author_id     | string | 发送者 id, 1 代表系统                                                                                   |\r\n| content       | string | 消息内容, 文件，图片，视频时，content 为 url                                                                    |\r\n| msg_id        | string | 消息的 id                                                                                           |\r\n| msg_timestamp | int    | 消息发送时间的毫秒时间戳                                                                                     |\r\n| nonce         | string | 随机串，与用户消息发送 api 中传的 nonce 保持一致                                                                   |\r\n| extra         | mixed  | 不同的消息类型，结构不一致                                                                                    |\r\n\r\n### 文字频道消息 extra 说明\r\n\r\n**当 type 非系统消息(255)时**\r\n\r\n| 字段          | 类型    | 说明                                                                             |\r\n| ------------- | ------- | -------------------------------------------------------------------------------- |\r\n| type          | int     | 同上面 type                                                                      |\r\n| guild_id      | string  | 服务器 id                                                                        |\r\n| channel_name  | string  | 频道名                                                                           |\r\n| mention       | Array   | 提及到的用户 id 的列表                                                           |\r\n| mention_all   | boolean | 是否 mention 所有用户                                                            |\r\n| mention_roles | Array   | mention 用户角色的数组                                                           |\r\n| mention_here  | boolean | 是否 mention 在线用户                                                            |\r\n| author        | Map     | 用户信息, 见[对象-用户 User](https://developer.kookapp.cn/doc/objects#用户User) |\r\n\r\n### 系统事件消息 extra 说明\r\n\r\n**当 type 为系统消息(255)时**\r\n\r\n| 字段 | 类型   | 说明                                         |\r\n| ---- | ------ | -------------------------------------------- |\r\n| type | string | 标识该事件的类型                             |\r\n| body | Map    | 该事件关联的具体数据, 详见各系统消息事件示例 |\r\n"
   - name: 消息相关事件
@@ -2106,6 +2124,7 @@ paths:
           description: 代表排序的字段, 比如-id代表id按DESC排序，id代表id按ASC排序。不一定有, 如果有，接口中会声明支持的排序字段。
           schema:
             type: string
+            example: id
       responses:
         '200':
           description: OK
@@ -2217,6 +2236,27 @@ paths:
           description: OK
           content:
             application/json:
+              example:
+                code: 0
+                message: 操作成功
+                data:
+                  items:
+                    - id: '1234567890'
+                      username: 示例用户
+                      identify_num: '0001'
+                      online: true
+                      bot: false
+                      nickname: 示例昵称
+                      roles: []
+                  meta:
+                    page: 1
+                    page_total: 1
+                    page_size: 50
+                    total: 1
+                  sort: {}
+                  user_count: 1
+                  online_count: 1
+                  offline_count: 0
               schema:
                 allOf:
                   - $ref: '#/components/schemas/BasicResponse'
@@ -2854,6 +2894,20 @@ paths:
           description: OK
           content:
             application/json:
+              example:
+                code: 0
+                message: 操作成功
+                data:
+                  items:
+                    - id: 12345678-1234-4123-8123-123456789abc
+                      type: 1
+                      content: 你好，KOOK
+                      author:
+                        id: '1234567890'
+                        username: 示例用户
+                        identify_num: '0001'
+                        online: true
+                        bot: false
               schema:
                 allOf:
                   - $ref: '#/components/schemas/BasicResponse'
@@ -3027,28 +3081,23 @@ paths:
           description: OK
           content:
             application/json:
+              example:
+                code: 0
+                message: 操作成功
+                data:
+                  - id: '1234567890'
+                    username: 示例用户
+                    identify_num: '0001'
+                    online: true
+                    bot: false
+                    reaction_time: 1612323994414
               schema:
-                type: object
-                allOf:
-                  - $ref: '#/components/schemas/BasicResponse'
-                  - type: object
-                    properties:
-                      data:
-                        type: array
-                        items:
-                          allOf:
-                            - $ref: '#/components/schemas/basic'
-                            - type: object
-                              properties:
-                                reaction_time:
-                                  type: integer
-                                  description: 用户点击reaction的毫秒时间戳
-                                  example: 1612323994414
+                $ref: '#/components/schemas/ReactionUserListResponse'
   /message/add-reaction:
     post:
       tags:
         - 频道消息相关接口
-      summary: 为消息添加回应
+      summary: 为频道消息添加回应
       operationId: addMessageReaction
       requestBody:
         required: true
@@ -3075,7 +3124,7 @@ paths:
     post:
       tags:
         - 频道消息相关接口
-      summary: 为消息删除回应
+      summary: 为频道消息删除回应
       operationId: kookMessageDeleteReaction
       requestBody:
         required: true
@@ -3251,6 +3300,16 @@ paths:
           description: OK
           content:
             application/json:
+              example:
+                code: 0
+                message: 操作成功
+                data:
+                  items:
+                    - id: 12345678-1234-4123-8123-123456789abc
+                      type: 1
+                      content: 你好，KOOK
+                      author_id: '1234567890'
+                      read_status: true
               schema:
                 allOf:
                   - $ref: '#/components/schemas/BasicResponse'
@@ -3273,10 +3332,10 @@ paths:
         required: true
         content:
           application/json:
+            example:
+              target_id: '10001'
+              content: Hello
             schema:
-              example:
-                target_id: '10001'
-                content: Hello
               allOf:
                 - $ref: '#/components/schemas/SendMessageRequest'
               type: object
@@ -3380,7 +3439,7 @@ paths:
     get:
       tags:
         - 私聊消息相关接口
-      summary: 获取消息某个回应的用户列表
+      summary: 获取私聊消息某个回应的用户列表
       operationId: kookDirectMessageReactionList
       parameters:
         - name: msg_id
@@ -3400,27 +3459,23 @@ paths:
           description: OK
           content:
             application/json:
+              example:
+                code: 0
+                message: 操作成功
+                data:
+                  - id: '1234567890'
+                    username: 示例用户
+                    identify_num: '0001'
+                    online: true
+                    bot: false
+                    reaction_time: 1612323994414
               schema:
-                type: object
-                allOf:
-                  - $ref: '#/components/schemas/BasicResponse'
-                  - type: object
-                    properties:
-                      data:
-                        type: array
-                        items:
-                          allOf:
-                            - $ref: '#/components/schemas/basic'
-                            - type: object
-                              properties:
-                                reaction_time:
-                                  type: integer
-                                  description: 用户点击reaction的毫秒时间戳
+                $ref: '#/components/schemas/ReactionUserListResponse'
   /direct-message/add-reaction:
     post:
       tags:
         - 私聊消息相关接口
-      summary: 为消息添加回应
+      summary: 为私聊消息添加回应
       operationId: kookDirectMessageAddReaction
       requestBody:
         required: true
@@ -3447,7 +3502,7 @@ paths:
     post:
       tags:
         - 私聊消息相关接口
-      summary: 为消息删除回应
+      summary: 为私聊消息删除回应
       operationId: kookDirectMessageDeleteReaction
       requestBody:
         required: true
@@ -3486,6 +3541,7 @@ paths:
           description: 下发数据是否压缩，默认为`1`,代表压缩
           schema:
             type: integer
+            example: 1
       responses:
         '200':
           description: OK
@@ -3983,6 +4039,25 @@ paths:
           description: OK
           content:
             application/json:
+              example:
+                code: 0
+                message: 操作成功
+                data:
+                  items:
+                    - name: 示例表情
+                      id: 1234567890123456/Example
+                      user_info:
+                        id: '1234567890'
+                        username: 示例用户
+                        identify_num: '0001'
+                        online: true
+                        bot: false
+                  meta:
+                    page: 1
+                    page_total: 1
+                    page_size: 50
+                    total: 1
+                  sort: {}
               schema:
                 allOf:
                   - $ref: '#/components/schemas/BasicResponse'
@@ -4155,10 +4230,10 @@ paths:
         required: true
         content:
           application/json:
+            example:
+              guild_id: '10001'
             schema:
               type: object
-              example:
-                guild_id: '10001'
               anyOf:
                 - required:
                     - guild_id
@@ -4178,7 +4253,7 @@ paths:
                     - 0
                     - 1800
                     - 3600
-                    - 32600
+                    - 21600
                     - 43200
                     - 86400
                     - 604800
@@ -4325,20 +4400,8 @@ paths:
           required: true
           schema:
             type: string
-        - name: page
-          in: query
-          description: 页码
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-        - name: page_size
-          in: query
-          description: 每页数量
-          required: false
-          schema:
-            type: integer
-            minimum: 1
+        - $ref: '#/components/parameters/PageNumberParam'
+        - $ref: '#/components/parameters/PageSizeParam'
       responses:
         '200':
           description: OK
@@ -4428,20 +4491,8 @@ paths:
       externalDocs:
         url: https://developer.kookapp.cn/doc/http/channel-user
       parameters:
-        - name: page
-          in: query
-          description: 目标页数
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-        - name: page_size
-          in: query
-          description: 每页数据数量
-          required: false
-          schema:
-            type: integer
-            minimum: 1
+        - $ref: '#/components/parameters/PageNumberParam'
+        - $ref: '#/components/parameters/PageSizeParam'
         - name: guild_id
           in: query
           description: 服务器 id
@@ -4654,20 +4705,8 @@ paths:
           required: false
           schema:
             type: integer
-        - name: page
-          in: query
-          description: 页码
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-        - name: page_size
-          in: query
-          description: 每页数量
-          required: false
-          schema:
-            type: integer
-            minimum: 1
+        - $ref: '#/components/parameters/PageNumberParam'
+        - $ref: '#/components/parameters/PageSizeParam'
       responses:
         '200':
           description: OK
@@ -4769,6 +4808,7 @@ paths:
           schema:
             type: integer
             minimum: 1
+            example: 1
         - name: page_size
           in: query
           description: 分页每页数量
@@ -4776,6 +4816,7 @@ paths:
           schema:
             type: integer
             minimum: 1
+            example: 20
       responses:
         '200':
           description: OK
@@ -4978,11 +5019,11 @@ paths:
         required: true
         content:
           application/json:
+            example:
+              channel_id: '10001'
+              post_id: '10002'
             schema:
               type: object
-              example:
-                channel_id: '10001'
-                post_id: '10002'
               required:
                 - channel_id
               properties:
@@ -5035,6 +5076,7 @@ paths:
           required: false
           schema:
             type: integer
+            example: 1
         - name: page_size
           in: query
           description: 分页，默认30
@@ -5042,6 +5084,7 @@ paths:
           schema:
             type: integer
             minimum: 1
+            example: 30
         - name: time
           in: query
           description: 翻页时，从什么时间开始找(传最后一个帖子的对应时间，sort=1时取latest_active_time，sort=2时取create_time)
@@ -5135,6 +5178,7 @@ paths:
           required: false
           schema:
             type: string
+            example: '20'
         - name: order
           in: query
           description: '''asc''升序 ''desc''降序'
@@ -5150,6 +5194,7 @@ paths:
           required: true
           schema:
             type: string
+            example: '1'
       responses:
         '200':
           description: OK
@@ -5499,6 +5544,7 @@ paths:
           required: false
           schema:
             type: integer
+            example: 9
         - name: target_id
           in: query
           description: 频道id。如果不填，则以消息管道的设置为准，如果填了，只允许填与消息管道所填频道相同服务器的文字频道
@@ -5683,20 +5729,8 @@ paths:
       externalDocs:
         url: https://developer.kookapp.cn/doc/http/template
       parameters:
-        - name: page
-          in: query
-          description: 页码
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-        - name: page_size
-          in: query
-          description: 每页数量
-          required: false
-          schema:
-            type: integer
-            minimum: 1
+        - $ref: '#/components/parameters/PageNumberParam'
+        - $ref: '#/components/parameters/PageSizeParam'
       responses:
         '200':
           description: OK
@@ -5833,6 +5867,7 @@ paths:
           required: false
           schema:
             type: string
+            example: friend
       responses:
         '200':
           description: OK
@@ -6074,20 +6109,9 @@ paths:
           required: false
           schema:
             type: string
-        - name: page
-          in: query
-          description: 页码
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-        - name: page_size
-          in: query
-          description: 每页数量
-          required: false
-          schema:
-            type: integer
-            minimum: 1
+            example: '0'
+        - $ref: '#/components/parameters/PageNumberParam'
+        - $ref: '#/components/parameters/PageSizeParam'
       responses:
         '200':
           description: OK
@@ -6565,20 +6589,8 @@ paths:
       externalDocs:
         url: https://developer.kookapp.cn/doc/http/voice
       parameters:
-        - name: page
-          in: query
-          description: 页码
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-        - name: page_size
-          in: query
-          description: 每页数量
-          required: false
-          schema:
-            type: integer
-            minimum: 1
+        - $ref: '#/components/parameters/PageNumberParam'
+        - $ref: '#/components/parameters/PageSizeParam'
       responses:
         '200':
           description: OK
@@ -6902,12 +6914,16 @@ components:
       description: 目标页数
       schema:
         type: integer
+        minimum: 1
+        example: 1
     PageSizeParam:
       name: page_size
       in: query
       description: 每页数据数量
       schema:
         type: integer
+        minimum: 1
+        example: 20
     GuildIdParam:
       name: guild_id
       in: query
@@ -7774,6 +7790,35 @@ components:
       type: string
       description: 表情的id, 可以为Guild Emoji Id或Emoji Id
       example: 1333609240026275/zTpnkS****0c80ck
+    code:
+      type: integer
+      description: 错误码，0代表成功，非0代表失败，具体的错误码参见错误码一览
+      example: 0
+    message:
+      type: string
+      description: 错误消息，具体的返回消息会根据Accept-Language来返回。
+      example: 操作成功
+    ReactionUserListResponse:
+      type: object
+      required:
+        - message
+        - code
+      properties:
+        code:
+          $ref: '#/components/schemas/code'
+        message:
+          $ref: '#/components/schemas/message'
+        data:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/basic'
+              - type: object
+                properties:
+                  reaction_time:
+                    type: integer
+                    description: 用户添加回应的毫秒时间戳
+                    example: 1612323994414
     UserChat:
       type: object
       properties:
@@ -8208,14 +8253,14 @@ components:
       required: true
       content:
         application/json:
+          example:
+            channel_id: '10001'
+            type: user_id
+            value: '10002'
           schema:
             type: object
             required:
               - channel_id
-            example:
-              channel_id: '10001'
-              type: user_id
-              value: '10002'
             properties:
               channel_id:
                 description: 频道id, 如果频道是分组的id,会同步给所有sync=1的子频道

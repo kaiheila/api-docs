@@ -75,6 +75,27 @@ user-list:
         description: OK
         content:
           application/json:
+            example:
+              code: 0
+              message: 操作成功
+              data:
+                items:
+                  - id: '1234567890'
+                    username: 示例用户
+                    identify_num: '0001'
+                    online: true
+                    bot: false
+                    nickname: 示例昵称
+                    roles: []
+                meta:
+                  page: 1
+                  page_total: 1
+                  page_size: 50
+                  total: 1
+                sort: {}
+                user_count: 1
+                online_count: 1
+                offline_count: 0
             schema:
               allOf:
                 - $ref: '../components/schemas/_index.yaml#/BasicResponse'
@@ -129,20 +150,8 @@ boost-history:
         required: false
         schema:
           type: integer
-      - name: page
-        in: query
-        description: 页码
-        required: false
-        schema:
-          type: integer
-          minimum: 1
-      - name: page_size
-        in: query
-        description: 每页数量
-        required: false
-        schema:
-          type: integer
-          minimum: 1
+      - $ref: '../components/parameters/_index.yaml#/PageNumberParam'
+      - $ref: '../components/parameters/_index.yaml#/PageSizeParam'
     responses:
       '200':
         description: OK

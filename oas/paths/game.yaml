@@ -13,20 +13,9 @@ list:
         required: false
         schema:
           type: string
-      - name: page
-        in: query
-        description: 页码
-        required: false
-        schema:
-          type: integer
-          minimum: 1
-      - name: page_size
-        in: query
-        description: 每页数量
-        required: false
-        schema:
-          type: integer
-          minimum: 1
+          example: "0"
+      - $ref: '../components/parameters/_index.yaml#/PageNumberParam'
+      - $ref: '../components/parameters/_index.yaml#/PageSizeParam'
     responses:
       '200':
         description: OK

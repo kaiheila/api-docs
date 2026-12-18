@@ -147,11 +147,11 @@ delete:
       required: true
       content:
         application/json:
+          example:
+            channel_id: "10001"
+            post_id: "10002"
           schema:
             type: object
-            example:
-              channel_id: "10001"
-              post_id: "10002"
             required:
               - channel_id
             properties:
@@ -204,6 +204,7 @@ list:
         required: false
         schema:
           type: integer
+          example: 1
       - name: page_size
         in: query
         description: 分页，默认30
@@ -211,6 +212,7 @@ list:
         schema:
           type: integer
           minimum: 1
+          example: 30
       - name: time
         in: query
         description: 翻页时，从什么时间开始找(传最后一个帖子的对应时间，sort=1时取latest_active_time，sort=2时取create_time)
@@ -304,6 +306,7 @@ post:
         required: false
         schema:
           type: string
+          example: "20"
       - name: order
         in: query
         description: '''asc''升序 ''desc''降序'
@@ -319,6 +322,7 @@ post:
         required: true
         schema:
           type: string
+          example: "1"
     responses:
       '200':
         description: OK

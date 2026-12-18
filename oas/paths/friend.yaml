@@ -13,6 +13,7 @@ list:
         required: false
         schema:
           type: string
+          example: friend
     responses:
       '200':
         description: OK

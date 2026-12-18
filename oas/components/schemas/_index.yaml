@@ -16,6 +16,28 @@ BasicResponse:
       type: object
       description: 返回数据
 
+ReactionUserListResponse:
+  type: object
+  required:
+    - message
+    - code
+  properties:
+    code:
+      $ref: '#/BasicResponse/properties/code'
+    message:
+      $ref: '#/BasicResponse/properties/message'
+    data:
+      type: array
+      items:
+        allOf:
+          - $ref: '#/User'
+          - type: object
+            properties:
+              reaction_time:
+                type: integer
+                description: 用户添加回应的毫秒时间戳
+                example: 1612323994414
+
 BasicEvent:
   $ref: './events/basic.yaml'
 

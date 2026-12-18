@@ -16,7 +16,9 @@ info:
   description:
     $ref: "./descriptions/_index.yaml#/intro"
 
-# 如需合并，请执行：npx @redocly/cli bundle ./oas/kook-openapi.yaml -o ./oas/kook-openapi-bundled.yaml
+# 在仓库根目录生成完整文档和 HTTP 接口导入文件
+# npx @redocly/cli@1.34.5 bundle oas/kook-openapi.yaml -o oas/kook-openapi-bundled.yaml
+# node oas/export-http.mjs
 tags:
   - name: 将Bot连接到 KOOK 服务器
     description: 使用Websocket或Webhook将Bot连接至服务器
@@ -48,6 +50,24 @@ tags:
     description: 亲密度相关接口
   - name: 附件相关接口
     description: 附件相关接口
+  - name: 黑名单相关接口
+    description: 查询黑名单，添加或移除黑名单用户。
+  - name: 助力记录相关接口
+    description: 查询服务器的助力记录。
+  - name: 帖子分区相关接口
+    description: 查询帖子频道的分区。
+  - name: 帖子相关接口
+    description: 管理帖子、评论和回复。
+  - name: 消息模板相关接口
+    description: 查询和管理消息模板。
+  - name: 好友相关接口
+    description: 管理好友、好友申请和屏蔽列表。
+  - name: 游戏与动态相关接口
+    description: 管理游戏信息和用户动态。
+  - name: 语音连接相关接口
+    description: 建立、维护和断开语音连接。
+  - name: 服务器徽章相关接口
+    description: 获取服务器徽章。
   - name: 事件通知介绍
     description:
       $ref: "./descriptions/_index.yaml#/event"
@@ -145,6 +165,7 @@ paths:
           description: 代表排序的字段, 比如-id代表id按DESC排序，id代表id按ASC排序。不一定有, 如果有，接口中会声明支持的排序字段。
           schema:
             type: string
+            example: id
       responses:
         "200":
           description: OK
@@ -551,28 +572,23 @@ paths:
           description: OK
           content:
             application/json:
+              example:
+                code: 0
+                message: 操作成功
+                data:
+                  - id: '1234567890'
+                    username: 示例用户
+                    identify_num: '0001'
+                    online: true
+                    bot: false
+                    reaction_time: 1612323994414
               schema:
-                type: object
-                allOf:
-                  - $ref: "#/components/schemas/BasicResponse"
-                  - type: object
-                    properties:
-                      data:
-                        type: array
-                        items:
-                          allOf:
-                            - $ref: "#/components/schemas/User"
-                            - type: object
-                              properties:
-                                reaction_time:
-                                  type: integer
-                                  description: 用户点击reaction的毫秒时间戳
-                                  example: 1612323994414
+                $ref: "#/components/schemas/ReactionUserListResponse"
   /message/add-reaction:
     post:
       tags:
         - 频道消息相关接口
-      summary: 为消息添加回应
+      summary: 为频道消息添加回应
       operationId: addMessageReaction
       requestBody:
         required: true
@@ -599,7 +615,7 @@ paths:
     post:
       tags:
         - 频道消息相关接口
-      summary: 为消息删除回应
+      summary: 为频道消息删除回应
       operationId: kookMessageDeleteReaction
       requestBody:
         required: true
@@ -775,6 +791,16 @@ paths:
           description: OK
           content:
             application/json:
+              example:
+                code: 0
+                message: 操作成功
+                data:
+                  items:
+                    - id: 12345678-1234-4123-8123-123456789abc
+                      type: 1
+                      content: 你好，KOOK
+                      author_id: '1234567890'
+                      read_status: true
               schema:
                 allOf:
                   - $ref: "#/components/schemas/BasicResponse"
@@ -797,10 +823,10 @@ paths:
         required: true
         content:
           application/json:
+            example:
+              target_id: "10001"
+              content: "Hello"
             schema:
-              example:
-                target_id: "10001"
-                content: "Hello"
               allOf:
                 - $ref: "#/components/schemas/SendMessageRequest"
               type: object
@@ -902,7 +928,7 @@ paths:
     get:
       tags:
         - 私聊消息相关接口
-      summary: 获取消息某个回应的用户列表
+      summary: 获取私聊消息某个回应的用户列表
       operationId: kookDirectMessageReactionList
       parameters:
         - name: msg_id
@@ -922,27 +948,23 @@ paths:
           description: OK
           content:
             application/json:
+              example:
+                code: 0
+                message: 操作成功
+                data:
+                  - id: '1234567890'
+                    username: 示例用户
+                    identify_num: '0001'
+                    online: true
+                    bot: false
+                    reaction_time: 1612323994414
               schema:
-                type: object
-                allOf:
-                  - $ref: "#/components/schemas/BasicResponse"
-                  - type: object
-                    properties:
-                      data:
-                        type: array
-                        items:
-                          allOf:
-                            - $ref: "#/components/schemas/User"
-                            - type: object
-                              properties:
-                                reaction_time:
-                                  type: integer
-                                  description: 用户点击reaction的毫秒时间戳
+                $ref: "#/components/schemas/ReactionUserListResponse"
   /direct-message/add-reaction:
     post:
       tags:
         - 私聊消息相关接口
-      summary: 为消息添加回应
+      summary: 为私聊消息添加回应
       operationId: kookDirectMessageAddReaction
       requestBody:
         required: true
@@ -969,7 +991,7 @@ paths:
     post:
       tags:
         - 私聊消息相关接口
-      summary: 为消息删除回应
+      summary: 为私聊消息删除回应
       operationId: kookDirectMessageDeleteReaction
       requestBody:
         required: true
@@ -1008,6 +1030,7 @@ paths:
           description: 下发数据是否压缩，默认为`1`,代表压缩
           schema:
             type: integer
+            example: 1
       responses:
         "200":
           description: OK
@@ -1505,6 +1528,25 @@ paths:
           description: OK
           content:
             application/json:
+              example:
+                code: 0
+                message: 操作成功
+                data:
+                  items:
+                    - name: 示例表情
+                      id: 1234567890123456/Example
+                      user_info:
+                        id: '1234567890'
+                        username: 示例用户
+                        identify_num: '0001'
+                        online: true
+                        bot: false
+                  meta:
+                    page: 1
+                    page_total: 1
+                    page_size: 50
+                    total: 1
+                  sort: {}
               schema:
                 allOf:
                   - $ref: "#/components/schemas/BasicResponse"
@@ -1677,10 +1719,10 @@ paths:
         required: true
         content:
           application/json:
+            example:
+              guild_id: "10001"
             schema:
               type: object
-              example:
-                guild_id: "10001"
               anyOf:
                 - required: [guild_id]
                 - required: [channel_id]
@@ -1698,7 +1740,7 @@ paths:
                     - 0
                     - 1800
                     - 3600
-                    - 32600
+                    - 21600
                     - 43200
                     - 86400
                     - 604800
@@ -1846,20 +1888,8 @@ paths:
           required: true
           schema:
             type: string
-        - name: page
-          in: query
-          description: 页码
-          required: false
-          schema:
-            type: integer
-            minimum: 1
-        - name: page_size
-          in: query
-          description: 每页数量
-          required: false
-          schema:
-            type: integer
-            minimum: 1
+        - $ref: "#/components/parameters/PageNumberParam"
+        - $ref: "#/components/parameters/PageSizeParam"
       responses:
         '200':
           description: OK
@@ -1968,6 +1998,7 @@ paths:
           schema:
             type: integer
             minimum: 1
+            example: 1
         - name: page_size
           in: query
           description: 分页每页数量
@@ -1975,6 +2006,7 @@ paths:
           schema:
             type: integer
             minimum: 1
+            example: 20
       responses:
         '200':
           description: OK

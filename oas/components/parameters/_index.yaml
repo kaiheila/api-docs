@@ -4,12 +4,16 @@ PageNumberParam:
   description: 目标页数
   schema:
     type: integer
+    minimum: 1
+    example: 1
 PageSizeParam:
   name: page_size
   in: query
   description: 每页数据数量
   schema:
     type: integer
+    minimum: 1
+    example: 20
 GuildIdParam:
   name: guild_id
   in: query

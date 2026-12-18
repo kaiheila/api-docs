@@ -38,6 +38,20 @@ list:
         description: OK
         content:
           application/json:
+            example:
+              code: 0
+              message: 操作成功
+              data:
+                items:
+                  - id: 12345678-1234-4123-8123-123456789abc
+                    type: 1
+                    content: 你好，KOOK
+                    author:
+                      id: '1234567890'
+                      username: 示例用户
+                      identify_num: '0001'
+                      online: true
+                      bot: false
             schema:
               allOf:
                 - $ref: "../components/schemas/_index.yaml#/BasicResponse"
@@ -123,6 +137,7 @@ send-pipemsg:
         required: false
         schema:
           type: integer
+          example: 9
       - name: target_id
         in: query
         description: 频道id。如果不填，则以消息管道的设置为准，如果填了，只允许填与消息管道所填频道相同服务器的文字频道

@@ -137,20 +137,8 @@ list:
     externalDocs:
       url: https://developer.kookapp.cn/doc/http/voice
     parameters:
-      - name: page
-        in: query
-        description: 页码
-        required: false
-        schema:
-          type: integer
-          minimum: 1
-      - name: page_size
-        in: query
-        description: 每页数量
-        required: false
-        schema:
-          type: integer
-          minimum: 1
+      - $ref: '../components/parameters/_index.yaml#/PageNumberParam'
+      - $ref: '../components/parameters/_index.yaml#/PageSizeParam'
     responses:
       '200':
         description: OK
